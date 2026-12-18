@@ -1,5 +1,9 @@
 # BattleNetwork
 
+**[AI・開発者の開始手順](AI_START_HERE.md) ｜ [現在地と次の操作](HANDOVER.md) ｜ [環境と検証](TEST_GUIDE.md)**
+
+以下の構成は抜粋。最新の読込対象は [index.html](index.html) を参照。
+
 ## Source Layout
 
 ```text
