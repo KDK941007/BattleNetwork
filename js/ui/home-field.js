@@ -9,14 +9,20 @@ const DIR_SPEED=[0.36,0.59,0.86,1.08,1.5,1.04,0.85,0.58,0.36,0.57,0.57,1.0,0.75,
 const WALK_SPEED=240,RUN_SPEED=450,WALK_PHASE_SCALE=SPEED_SCALE*.55;
 // サイズをバトルと一致させる: バトルの実効表示高=136*1.6*カメラ倍率（既定.58で約126px）。
 // 通常フィールドも同じカメラ倍率設定（camera-zoom-settings.js）を毎フレーム参照する
+let cachedZoom=null;
 function zoom(){
- // バトル側sceneの実効スケールを直接読み、表示サイズをバトルと一致させる
- // （設定モジュール未読込時はバトルが固定0.62で動くため、設定値だけではずれる）
- const t=document.getElementById('scene')?.style.transform||'';
- const m=t.match(/scale\(([\d.]+)\)/);
- if(m){const z=parseFloat(m[1]);if(Number.isFinite(z)&&z>0)return z}
+ if(cachedZoom)return cachedZoom;
+ // バトル側ネクシア要素の実際の表示高から倍率を逆算し、表示サイズをバトルと一致させる。
+ // 保存値・設定モジュールの読込タイミング・sceneのtransform表記に依存しない確実な方式
+ // （2026-12-27: 保存値経由では実機で小さいままになる問題が繰り返したため変更）
+ const bp=document.getElementById('player');
+ if(bp){
+  const h=bp.getBoundingClientRect().height;
+  const z=h/(CELL_H*SCALE);
+  if(Number.isFinite(z)&&z>=.2&&z<=.62){cachedZoom=z;return z}
+ }
  const z=window.BattleNetworkCameraZoomSettings?.get?.();
- return Number.isFinite(z)&&z>0?z:.58}
+ cachedZoom=Number.isFinite(z)&&z>0?z:.58;return cachedZoom}
 const SPOTS=[
  {id:'shop',label:'ショップ（仮）',icon:'店',x:560,y:560,action:'調べる（仮）',toast:'ショップは未実装です（仮表示）'},
  {id:'mission',label:'ミッション受注（仮）',icon:'任',x:1440,y:560,action:'調べる（仮）',toast:'ミッション受注は未実装です（仮表示）'},
@@ -143,7 +149,7 @@ function open(fromMissionSelect=false){
  if(s.open)return;
  // バトル側は既存の遷移用APIで一時停止する（弾消去を伴う。正式導線は未確定）
  if(window.BattleNetworkPlayer?.pauseForWaveTransition?.()===false)return;
- s.open=true;s.fromMissionSelect=fromMissionSelect;s.ix=s.iy=0;keys.clear();setBHeld(false);
+ s.open=true;cachedZoom=null;s.fromMissionSelect=fromMissionSelect;s.ix=s.iy=0;keys.clear();setBHeld(false);
  // スタート画面（ミッション選択、z-index 180）が通常フィールドを覆うため、表示中は隠す
  const overlay=missionOverlay();if(overlay)overlay.hidden=true;
  root.classList.add('open');measure();applyActLayout();render(false,false);updateNear();

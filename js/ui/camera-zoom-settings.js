@@ -7,7 +7,9 @@
   const playerApi=window.BattleNetworkPlayer;
   if(!battle||!scene||!editTopBar||!field||!playerApi)return;
 
-  const STORAGE_KEY='battleNetworkCameraZoomV1';
+  // 旧キーV1は初期値バグ（未保存時に下限0.20で動く）や古い保存値に引きずられるため使わない。
+  // 保存値を確実に切り離すためV2へ移行し、未保存時は既定0.58から始める（2026-12-27）
+  const STORAGE_KEY='battleNetworkCameraZoomV2';
   const MIN_ZOOM=.20;
   const MAX_ZOOM=.62;
   const DEFAULT_ZOOM=.58;
@@ -15,18 +17,9 @@
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const project=(x,y)=>({x:(x-y)*PX+SW/2,y:(x+y)*PY});
 
-  const MIGRATION_KEY='battleNetworkCameraZoomBugFixV1';
   function loadZoom(){
     const raw=localStorage.getItem(STORAGE_KEY);
     const value=raw===null?NaN:Number(raw);
-    // 旧バグ: 未保存時にNumber(null)=0を下限0.20へ丸めて保存し得たため、
-    // 保存値がちょうど下限0.20の場合は一度だけ既定0.58へ移行する。
-    // 意図的に0.20へ設定していた場合と区別できないため、その場合も一度だけ既定へ戻る。
-    if(value===MIN_ZOOM&&!localStorage.getItem(MIGRATION_KEY)){
-      localStorage.setItem(MIGRATION_KEY,'1');
-      localStorage.setItem(STORAGE_KEY,String(DEFAULT_ZOOM));
-      return DEFAULT_ZOOM;
-    }
     return Number.isFinite(value)&&value>0?clamp(value,MIN_ZOOM,MAX_ZOOM):DEFAULT_ZOOM;
   }
 
