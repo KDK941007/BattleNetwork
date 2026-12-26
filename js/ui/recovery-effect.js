@@ -11,18 +11,6 @@
       overflow:visible!important;
       animation:recoveryPlayerFlash .9s ease-in-out both!important;
     }
-    .player.recoverySparkGlow::after{
-      content:"";
-      position:absolute;
-      inset:-2px;
-      border-radius:inherit;
-      z-index:13;
-      pointer-events:none;
-      opacity:0;
-      background:rgba(46,255,104,.46);
-      box-shadow:inset 0 0 24px rgba(102,255,145,.92),0 0 26px 9px rgba(48,255,104,.88);
-      animation:recoveryPlayerTint .9s ease-in-out both;
-    }
     .recoverySparkParticle{
       position:absolute;
       width:13px;
@@ -53,20 +41,12 @@
     .recoverySparkParticle::after{width:21px;height:3px}
 
     @keyframes recoveryPlayerFlash{
-      0%{filter:brightness(1) saturate(1);box-shadow:0 0 12px rgba(48,255,104,.16)}
-      18%{filter:brightness(1.72) saturate(1.42);box-shadow:0 0 0 4px rgba(92,255,136,.98),0 0 36px 15px rgba(38,255,98,.96)}
-      38%{filter:brightness(1.08) saturate(1.05);box-shadow:0 0 15px rgba(38,255,98,.3)}
-      58%{filter:brightness(1.66) saturate(1.38);box-shadow:0 0 0 4px rgba(92,255,136,.96),0 0 34px 14px rgba(38,255,98,.92)}
-      78%{filter:brightness(1.06) saturate(1.04);box-shadow:0 0 14px rgba(38,255,98,.28)}
-      100%{filter:brightness(1) saturate(1);box-shadow:0 0 12px rgba(48,255,104,.16)}
-    }
-    @keyframes recoveryPlayerTint{
-      0%{opacity:0}
-      18%{opacity:.92}
-      38%{opacity:.1}
-      58%{opacity:.86}
-      78%{opacity:.08}
-      100%{opacity:0}
+      0%{filter:brightness(1) saturate(1)}
+      18%{filter:brightness(1.72) saturate(1.42)}
+      38%{filter:brightness(1.08) saturate(1.05)}
+      58%{filter:brightness(1.66) saturate(1.38)}
+      78%{filter:brightness(1.06) saturate(1.04)}
+      100%{filter:brightness(1) saturate(1)}
     }
     @keyframes recoverySparkBlink{
       0%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(calc(.38 * var(--spark-scale,1)))}

@@ -133,3 +133,10 @@
 - ユーザー指摘: 回復エフェクトが改修前に戻っていない／ソードの高さが地面のまま。
 - 原因（回復）: 実表示は recovery-effect.js の緑粒子＋プレイヤーフラッシュで、healPulse は同JSが display:none にする。590fbc0 の「復帰」は非表示の healPulse をグラデーション化しただけで、attack-effects.css にその上書きが残っていた。今回その上書きを完全に除去し、改修前（bd1effd以前: css/style.css の .healPulse＋緑粒子）の状態へ正確に戻した。
 - ソード: sword-effect-direct.js の VISUAL_LIFT を -30→-130 に変更し、斬撃表示をネクシアの胸の高さ（地面から約130px、バスターのCHEST_HEIGHT_PXと同じ基準）へ上げた。フォールバック経路にも同じリフトを適用。判定・Rangeは未変更。
+
+## 2026-12-27 回復エフェクトの四角い枠を除去（SW v247、未push）
+
+- ユーザー指摘: 回復エフェクトで四角い枠が出るので不要。
+- 枠の正体: healPulse（円形、recovery-effect.jsが非表示）ではなく、recovery-effect.js のプレイヤーフラッシュ。`.player.recoverySparkGlow::after` が矩形のプレイヤー要素全体に緑の矩形オーバーレイ（inset -2px、背景＋inset box-shadow）を重ね、`recoveryPlayerFlash` の `box-shadow:0 0 0 4px` が要素輪郭に沿うリングを描いていたため四角く見えた。旧矩形キャラ時代の表現がスプライト化後も残っていたもの。
+- 対応: ::afterオーバーレイとrecoveryPlayerTintを削除し、recoveryPlayerFlashからbox-shadowを除去（filterの明滅のみ維持）。緑粒子（recoverySparkParticle）と発光は維持。index.html recovery-effect.js v6、SWキャッシュv247。
+- 保留: 実機確認。
