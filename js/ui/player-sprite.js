@@ -1,8 +1,9 @@
 (()=>{ // ネクシア16方向スプライト（動画生成方式）: 向きは22.5度刻み、走行フレームは移動距離に同期
 const player=document.getElementById('player');if(!player)return;
 const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=18;
-// 方向別速度係数（方向インデックス順、0=右・4=下・8=左・12=上）。真横は脚の振り幅が大きく速く見えるため遅くする
-const DIR_SPEED=[0.8,0.9,1,1,1,1,1,0.9,0.8,0.9,1,1,1,1,1,0.9];
+// 方向別速度係数（方向インデックス順、0=右・4=下・8=左・12=上）。画面移動速度が速い真横ほど係数を下げ、
+// 脚の回転速度（fps）を全方向でほぼ一定にする。真横は振り幅も大きいためさらに下げる（実測: 真横13.6fps→8.1fps）
+const DIR_SPEED=[0.48,0.6,0.89,1.06,1.12,1.06,0.89,0.6,0.48,0.6,0.89,1.06,1.12,1.06,0.89,0.6];
 // テスト用: 表示サイズ倍率（判定・HitBoxには影響しない）。正式化時にUIごと外す
 const SIZE_KEY='bn-nexia-sprite-scale-v2';
 let scale=parseFloat(localStorage.getItem(SIZE_KEY));
