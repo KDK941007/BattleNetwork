@@ -15,13 +15,15 @@
   layer.style.zIndex='6';
   battle.appendChild(layer);
 
-  // 2026-12-27: 生成イラスト素材（css/attack-effects.css の --fx-* data URI）へ差し替え。
-  // 素材は右向きで、update() の rotate で進行方向へ向ける。発光は素材に焼き込み済みのため
-  // box-shadow/filter は全種なし（性能規約）。判定・弾速は未変更。
+  // 2026-12-27: バルカン等は生成イラスト素材（css/attack-effects.css の --fx-* data URI）。
+  // バスター通常・チャージはユーザー指摘でアニメ風素材が不評のため、最初のグラデーション版
+  // （bd1effd、白い芯＋色面＋尾）へ復帰。素材は右向きで update() の rotate で進行方向へ向ける。
+  // 判定・弾速は未変更。
   const sprite=varName=>`var(${varName}) center/contain no-repeat`;
+  const orb=(core,mid,edge)=>`radial-gradient(ellipse 40% 60% at 76% 50%,#fff 0 24%,${core} 46%,transparent 70%),radial-gradient(ellipse at 56% 50%,${core} 0 30%,${mid} 60%,${edge} 88%,transparent 100%),linear-gradient(90deg,transparent 0 6%,${edge} 42%,transparent 78%)`;
   const config=Object.freeze({
-    normal:Object.freeze({width:56,height:45,border:'0',background:sprite('--fx-bolt-normal')}),
-    charged:Object.freeze({width:88,height:58,border:'0',background:sprite('--fx-charged')}),
+    normal:Object.freeze({width:34,height:16,border:'0',radius:'50%',background:orb('#c9f6ff','#3fc9ff','rgba(20,120,255,.85)'),boxShadow:'0 0 8px rgba(70,205,255,.7)'}),
+    charged:Object.freeze({width:58,height:28,border:'0',radius:'50%',background:orb('#ffe9c9','#ff7a3c','rgba(230,30,30,.9)'),boxShadow:'0 0 14px rgba(255,80,50,.8)'}),
     vulcan:Object.freeze({width:48,height:24,border:'0',background:sprite('--fx-bolt-vulcan')}),
     darkVulcan:Object.freeze({width:52,height:30,border:'0',background:sprite('--fx-bolt-dark')}),
     spread:Object.freeze({width:56,height:38,border:'0',background:sprite('--fx-bolt-spread')})
@@ -78,7 +80,7 @@
     const el=document.createElement('div');
     el.className=`busterProjectile ${kind}`;
     el.dataset.projectileKind=kind;
-    el.style.cssText=`position:absolute;width:${cfg.width}px;height:${cfg.height}px;border-radius:0;background:${cfg.background};border:${cfg.border};pointer-events:none;transform-origin:center;will-change:transform,opacity;contain:layout paint style;box-shadow:${cfg.boxShadow||'none'};filter:none;opacity:0;`;
+    el.style.cssText=`position:absolute;width:${cfg.width}px;height:${cfg.height}px;border-radius:${cfg.radius||'0'};background:${cfg.background};border:${cfg.border};pointer-events:none;transform-origin:center;will-change:transform,opacity;contain:layout paint style;box-shadow:${cfg.boxShadow||'none'};filter:none;opacity:0;`;
     el.style.marginLeft=`${LEGACY_TRANSLATE_X-cfg.width/2}px`;
     el.style.marginTop=`${LEGACY_TRANSLATE_Y-cfg.height/2-CHEST_HEIGHT_PX}px`;
     return el;

@@ -120,3 +120,10 @@
 - ロックバスター: 通常・チャージをアニメのロックバスター風に再生成（通常=白い芯＋黄橙のレモン型エネルギー弾に尾、チャージ=白熱中心＋黄橙の発光球に放電オーラ）。黒背景生成→輝度透過→ --fx-bolt-normal / --fx-charged を差し替え。表示は通常56x45px、チャージ88x58px。生成元・切り分け・確認画像は作業側 attack-proof/（fx/buster_*_anime.*、buster_anime_check.png）。
 - 発射高さ: 弾中心が地面から約24〜32px（足元）だった原因は、表示オフセットが旧矩形キャラ時代の値（LEGACY_TRANSLATE_Y=34、FLOOR_CLEARANCE=20）のままだったこと。ネクシア表示高約218px（136x1.6）の胸（上から約40%）=地面から約130pxへ表示のみ調整（buster-projectile-layer.js CHEST_HEIGHT_PX=130、scene側弾はCSSマージン、キャノンは projectile-shadow-renderer.js の寸法configを実寸60x30へ修正しFLOOR_CLEARANCE=115）。敵弾・予告線は敵の体（表示149px、中心は地面から約103px）に合わせ地面から約95pxへ。影は地面のまま維持。判定・HitBox・弾速は未変更。
 - 保留: 実機での見え方確認（バスターの質感・胸の高さの適否）。チャージ中の矢印先端オーブは方向矢印（足元）側のまま。攻撃モーションは動画生成上限リセット2026-12-29 16:59 JST後。
+
+## 2026-12-27 バスター弾をグラデーション版へ復帰（SW v245、未push）
+
+- ユーザー指摘: アニメ風に再生成したバスター通常・チャージ素材が「アニメの感じと全然ちがう」ため、最初のグラデーション版（bd1effd、白い芯＋色面＋尾、通常34x16px青系・チャージ58x28px橙系）の感じが良かったとの判断で復帰。
+- 対応: buster-projectile-layer.js の normal/charged configをbd1effdのorbグラデーションへ戻し（radius 50%をconfig化、素材系は0）。css/attack-effects.css のscene側 .bullet.normal/.bullet.charged も同グラデーションへ戻し、チャージ中の矢印先端オーブもbd1effdのグラデーションへ復帰。--fx-bolt-normal / --fx-charged のdata URIは削除（参照残りなしを確認）。
+- 維持: 発射高さ胸130px（CHEST_HEIGHT_PX、scene側マージンは中心が同じ高さになるよう再計算: normal margin-top -104px、charged -110px）。バルカン・ダーク・スプレッド・敵弾・爆発・斬撃・キャノンの生成素材は現行維持。回復は前節で復帰済み。判定・HitBox・弾速は未変更。
+- 保留: 実機での見え方確認（グラデーションのバスターと生成素材の他弾が並んだ違和感の有無）。攻撃モーションは動画生成上限リセット2026-12-29 16:59 JST後。
