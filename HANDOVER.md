@@ -56,3 +56,10 @@
 - 素材: 参照イラストからマゼンタ単色背景で再生成しクロマキー切り抜き。セル512x433、左=通常（左向き）/右=左右反転の2セルシートを css/enemy-sprite.css へdata URI埋め込み（バイナリpush不可のため、正式化時にassets/へ分離）。生成元と切り抜きPNGは作業側 ~/workspace/goals/battlenetwork-3d/files/enemy-proof/。
 - 組込み: enemy-foundation.js の敵要素に mettaurSprite クラス付与、赤矩形プレースホルダ塗りを除去。画面上の移動方向で左右反転（mettaurFlip）。判定・HitBoxは未変更。表示サイズは visual 176x149px（ネクシア表示高約218pxより低く横広、スプライト縦横比512:433に一致）。麻痺時は画像を残して色味（filter）で表現するよう status-effects.css の敵麻痺上書きを background-color のみに変更。
 - 保留: 移動・攻撃・被弾モーション（動画生成上限リセット2026-12-29 16:59 JST後）、正式サイズの実機確認、assets分離。名称・外見オリジナル化の旧方針（GAME_DESIGN.md）とユーザー指定の関係は要確認。
+
+## 2026-12-26 深夜 メットール盾なし化（未push、SW v240）
+
+- ユーザー指示: デフォルトは盾を持っていない姿にする。
+- 素材: チップ「メットガード1」参照で盾なし・両腕が見える全身をマゼンタ単色背景で再生成しクロマキー切り抜き。セル466x433、左=通常/右=左右反転の2セルシート（932x433 WebP）を css/enemy-sprite.css のdata URIへ差し替え（接頭辞・デコード検証済み）。生成元・切り抜きPNG・確認画像は作業側 ~/workspace/goals/battlenetwork-3d/files/enemy-proof/mettaur_noshield_*。
+- 組込み: 表示高149pxを維持し、縦横比466:433に合わせて visualWidthPx 176→160（enemy1-runtime.js）。判定・HitBox・左右反転・麻痺表現は未変更。index.html enemy-sprite.css v2 / wave-system v139、wave-system.js enemy1-runtime v151、SW v240。
+- 保留: 盾を持つ姿（ガード状態等）を使うかは未決定。移動・攻撃・被弾モーションは動画生成上限リセット（2026-12-29 16:59 JST）後。正式サイズの実機確認、assets分離も未実施。

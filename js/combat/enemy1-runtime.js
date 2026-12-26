@@ -10,7 +10,7 @@
   const CHASE_POLICY=Object.freeze({ALWAYS_WHILE_AWARE:'ALWAYS_WHILE_AWARE',OVERLAP_COOLDOWN_CHASE:'OVERLAP_COOLDOWN_CHASE'});
   const CHASE_DISTANCE_MODE=Object.freeze({APPROACH:'APPROACH',KEEP_BAND:'KEEP_BAND'});
   const NAVIGATION_POLICY=NAV?.POLICY||Object.freeze({PATHFIND_ON_BLOCK:'PATHFIND_ON_BLOCK',DIRECT:'DIRECT'});
-  const ENEMY1_DEFAULTS=Object.freeze({maxHp:40,hitBoxWidthTiles:1.32,hitBoxHeightTiles:1.32,hitBoxOffsetXTiles:0,hitBoxOffsetYTiles:0,visualWidthPx:176,visualHeightPx:149,visualOffsetXPx:0,visualOffsetYPx:-29,allowPlayerOverlap:false,allowEnemyOverlap:false});
+  const ENEMY1_DEFAULTS=Object.freeze({maxHp:40,hitBoxWidthTiles:1.32,hitBoxHeightTiles:1.32,hitBoxOffsetXTiles:0,hitBoxOffsetYTiles:0,visualWidthPx:160,visualHeightPx:149,visualOffsetXPx:0,visualOffsetYPx:-29,allowPlayerOverlap:false,allowEnemyOverlap:false});
   const ATTACK_DEFAULTS=Object.freeze({projectileSpeed:520,damage:10,attackStartRangeTiles:8,projectileMaxRangeTiles:8});
   const ACTION=Object.freeze({ATTACK:'ATTACK',MOVE:'MOVE'});
   const ACTION_SELECTION=Object.freeze({attackChance:.5,moveMinMs:650,moveMaxMs:1300,initialStaggerMaxMs:1500});
