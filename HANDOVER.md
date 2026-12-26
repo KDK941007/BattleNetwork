@@ -324,3 +324,14 @@
 - 等角菱形518×259（表示259.2×129.6の2倍）、中央＋四隅配置で継ぎ目なしパターン化（WebP約15KB）。バトル（.floor）へ組み込み、通常フィールド（候補1空色パネル）は無変更（ハッシュ照合済み）。判定・地形処理は未変更。
 - 素材・構築スクリプト: ~/workspace/goals/battlenetwork-3d/files/field-proof/（build_battle_tile_exe_mix.py、tile_battle_exe_mix_pattern.webp、tile_battle_exe_mix_check.png）。リポジトリ未収録。
 - index.html field-grid.css v44、SWキャッシュv266。未push（親エージェントがpush）。実機確認待ち。
+
+## 2026-12-27 バトル用ノーマルマス v2（参照画像から色実測）
+
+- 前回作（濃青淵＋空色グラデーション内面、0ffff28、SW v266）はユーザー判定「全然違くない？」で不合格。ユーザーが参照画像を提示: 1枚目=エグゼ5（青枠＋淡いグレー/ラベンダー内面）、2枚目=エグゼ6（青枠・角切り欠き角丸パネル・明るい水色内面）。
+- 参照画像から色を実測サンプリング（素材の切り取り・流用なし）:
+  - エグゼ5内面: RGB 198,197,213（淡いラベンダーグレー）、陰影 161,160,176、輪郭 126,127,144
+  - エグゼ6枠: RGB 0,49,122（濃青）、中青 22,133,243、明部 97,189,254
+  - エグゼ5枠: RGB 7,44,150
+- エグゼ6風パネル形状（青い淵・角切り欠き・ベベル）＋エグゼ5風内面色（平坦なラベンダーグレー）でオリジナル手続き描画し直し。等角菱形518×259、中央＋四隅配置で継ぎ目なしパターン化（WebP約18KB）。バトル（.floor）へ組み込み、通常フィールド（候補1空色パネル）は無変更（ハッシュ照合済み）。判定・地形処理は未変更。
+- 素材・構築スクリプト: ~/workspace/goals/battlenetwork-3d/files/field-proof/（build_battle_tile_exe_mix2.py、tile_battle_exe_mix2_pattern.webp、tile_battle_exe_mix2_check.png）。リポジトリ未収録。
+- index.html field-grid.css v45、SWキャッシュv267。未push（親エージェントがpush）。実機確認待ち。
