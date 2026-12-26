@@ -9,7 +9,13 @@ const DIR_SPEED=[0.36,0.59,0.86,1.08,1.5,1.04,0.85,0.58,0.36,0.57,0.57,1.0,0.75,
 const WALK_SPEED=240,RUN_SPEED=450,WALK_PHASE_SCALE=SPEED_SCALE*.55;
 // サイズをバトルと一致させる: バトルの実効表示高=136*1.6*カメラ倍率（既定.58で約126px）。
 // 通常フィールドも同じカメラ倍率設定（camera-zoom-settings.js）を毎フレーム参照する
-function zoom(){const z=window.BattleNetworkCameraZoomSettings?.get?.();
+function zoom(){
+ // バトル側sceneの実効スケールを直接読み、表示サイズをバトルと一致させる
+ // （設定モジュール未読込時はバトルが固定0.62で動くため、設定値だけではずれる）
+ const t=document.getElementById('scene')?.style.transform||'';
+ const m=t.match(/scale\(([\d.]+)\)/);
+ if(m){const z=parseFloat(m[1]);if(Number.isFinite(z)&&z>0)return z}
+ const z=window.BattleNetworkCameraZoomSettings?.get?.();
  return Number.isFinite(z)&&z>0?z:.58}
 const SPOTS=[
  {id:'shop',label:'ショップ（仮）',icon:'店',x:560,y:560,action:'調べる（仮）',toast:'ショップは未実装です（仮表示）'},
@@ -59,7 +65,8 @@ function applyActLayout(){
   X:{right:156,bottom:88,scale:1,opacity:1},Y:{right:82,bottom:160,scale:1,opacity:1}};
  ['A','B','X','Y'].forEach(k=>{
   const v=(saved&&saved[k])?saved[k]:defaults[k],el=actEls[k];
-  el.style.right=v.right+'px';el.style.bottom=v.bottom+'px';
+  const half=32*(v.scale||1)-32; // 拡大分が画面外へはみ出さないよう下限を付ける
+  el.style.right=Math.max(4+half,v.right)+'px';el.style.bottom=Math.max(4+half,v.bottom)+'px';
   el.style.transform=`scale(${v.scale})`;el.style.opacity=v.opacity;
  });
 }

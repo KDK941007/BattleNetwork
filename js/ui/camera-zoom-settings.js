@@ -16,8 +16,9 @@
   const project=(x,y)=>({x:(x-y)*PX+SW/2,y:(x+y)*PY});
 
   function loadZoom(){
-    const value=Number(localStorage.getItem(STORAGE_KEY));
-    return Number.isFinite(value)?clamp(value,MIN_ZOOM,MAX_ZOOM):DEFAULT_ZOOM;
+    const raw=localStorage.getItem(STORAGE_KEY);
+    const value=raw===null?NaN:Number(raw);
+    return Number.isFinite(value)&&value>0?clamp(value,MIN_ZOOM,MAX_ZOOM):DEFAULT_ZOOM;
   }
 
   let zoom=loadZoom();
