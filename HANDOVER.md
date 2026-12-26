@@ -283,3 +283,11 @@
 - 未確定: タイトル画面の正式デザイン・ロゴ、プラグイン演出の正式仕様、セーブ地点の正式配置・施設化、ニューゲーム時の初期化範囲、ミッションクリア後の正式導線（現状は通常フィールドへ戻す仮導線）。
 - 検証: JS構文OK（start-screen.js / home-field.js / sw.js）。ローカルHTTPで index.html / start-screen.js / start-screen.css / sw.js すべて200。ヘッドレスChromium（852x393）で実フロー確認: 起動時タイトル表示・MISSION SELECT非表示→タップで3スロット表示→スロット選択でプラグイン演出→通常フィールド到達（中央1800,1800）→セーブ画面を開いてDATA1へ保存（IndexedDB保存行を確認）→バトル地点でMISSION SELECT表示→「もどる」で通常フィールド復帰→再表示してミッション開始（WAITING_CUSTOM到達、通常フィールド閉鎖）→バトル中はセーブ画面を開けないことを確認。タイトル画面スクリーンショット目視確認済み。実機確認は未実施（push後、再読み込みで新SW）。
 - index.html start-screen.css v1 / start-screen.js v1 / home-field.js v7、SWキャッシュv262。
+
+## 2026-12-27 通常マスをエグゼ風青パネルへ作り直し
+
+- 前回の電脳パネル風（深い青緑＋シアン発光＋回路模様）はユーザー評価「しっくりこない」で保留後、ユーザー選択によりエグゼ風の青いパネルへ作り直し。
+- 明るい青の平らなパネル面＋濃紺の縁取り＋シアンの角アクセントの正方形テクスチャを画像生成し、等角菱形（518×259、表示259.2×129.6の2倍）へ変形、中央＋四隅配置で継ぎ目なしパターン化（WebP約17KB）。既存作品素材の直接流用なし、オリジナル生成。
+- 共通CSS css/field-grid.css の .floor,.homeFloor data URIを差し替え、バトルと通常フィールド両方に反映。判定・地形処理は未変更。
+- 生成元・構築スクリプト: ~/workspace/goals/battlenetwork-3d/files/field-proof/（build_normal_tile_blue.py、tile_normal_check.png）。リポジトリ未収録。
+- index.html field-grid.css v41、SWキャッシュv263。未push（親エージェントがpush）。実機確認待ち。
