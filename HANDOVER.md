@@ -156,3 +156,11 @@
 - 対応: js/combat/buster-projectile-layer.js が起動時に事前描画Canvasで4倍解像度素材を生成しCSS変数（--fx-buster-normal/--fx-buster-charged/--fx-charge-blue/--fx-charge-orange）へdata URL設定。通常208x104、チャージ336x176、オーブ256x256。多重発光・尾の流線と粒子・涙型本体のレンズ陰影・リムライト・スペキュラ、チャージは渦の弧と放電を追加。実行時は背景画像表示のみ（filter/box-shadow除去、脈動・放電リングの疑似要素は維持）。Canvas不可時はCSSグラデーションへフォールバック。
 - scene側 .bullet.normal/.charged とチャージオーブも同素材へ統一。発射高さ胸130px・判定・弾速は未変更。
 - 検証: JS構文OK、ローカルHTTP 200。実機確認未実施。比較画像（模式図）: 作業側 attack-proof/buster_canvas_compare.png。
+
+## 2026-12-27 バスターを生成イラスト素材で作り直し（SW v250、未push）
+
+- ユーザー指摘: Canvas焼き込み版（809f65e、push済み）は「悪くなってる」。雰囲気は前のグラデーション版の感じで、画像生成でクオリティアップしてほしい。
+- 対応: 2x2シート（通常=白い芯＋青い色面＋尾の発光、チャージ=橙の発光球＋尾、チャージオーブ青/橙）を黒単色背景で生成し、輝度透過・切り分けして css/attack-effects.css の --fx-buster-normal / --fx-buster-charged / --fx-charge-blue / --fx-charge-orange へdata URI埋め込み（WebP、通常208x104・チャージ336x176・オーブ256x256）。生成元シートと切り分け素材は作業側 attack-proof/（fx/buster-*-gen.*、fx/charge-*-gen.*、確認画像 buster_gen_check.png、リポジトリ未収録）。
+- buster-projectile-layer.js のCanvas生成方式（boltSprite/orbSprite）は撤去。scene側 .bullet.normal/.charged とチャージオーブも同素材。芯の脈動・放電リングの疑似要素は維持。発射高さ胸130px・チャージオーブ胸位置・判定・弾速は未変更。filter/box-shadowなし。
+- index.html attack-effects.css v8 / buster-projectile-layer.js v91、SWキャッシュv250。
+- 保留: 実機での見え方確認。攻撃モーションは動画生成上限リセット2026-12-29 16:59 JST後。
