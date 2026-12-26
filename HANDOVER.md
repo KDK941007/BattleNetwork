@@ -98,9 +98,17 @@
 - 組込み: index.html enemy-sprite.css v3、SW v241。判定・HitBox・左右反転・麻痺表現は未変更。
 - 保留: 実機での品質・サイズ確認、移動・攻撃・被弾モーション（動画生成上限リセット2026-12-29 16:59 JST後）、assets分離。
 
-## 2026-12-27 攻撃イラスト・エフェクト改修（SW v242、未push）
+## 2026-12-27 攻撃イラスト・エフェクト改修（push済み bd1effd、SW v242）
 
 - ユーザー指摘「攻撃イラストがチープ」への対応。原因は弾が単色楕円＋細い縁、爆発・回復が単色円＋枠線で、ネクシア/メットールの画風（大きな色面・強い陰影・発光）と揃っていなかったこと。
 - 改修: 新規 css/attack-effects.css（弾の尾・爆発の芯＋衝撃波リング・回復の十字・チャージオーブ・Rangeプレビューの発光と流れる破線）。buster-projectile-layer.js の弾configを白い芯＋色面＋尾のグラデーションへ（normal/charged/vulcan/darkVulcan/spread）。enemy-attack-layer.js の敵弾・予告線も同様。sword-effect-direct.js の斬撃は事前描画Canvasに発光・白い芯・縁を追加。
 - 性能規約遵守: アニメーションはtransform/opacityのみ、連射弾（vulcan/spread）にbox-shadow/filterなし、斬撃は事前描画のまま。判定・HitBox・速度は未変更。
 - 保留: 実機での見え方確認。攻撃モーション（ネクシアの腕振り等）は動画生成上限リセット2026-12-29 16:59 JST後。命中時の火花等の追加エフェクトは未実施。
+
+## 2026-12-27 攻撃エフェクトを生成イラスト素材へ作り直し（SW v243、未push）
+
+- 経緯: 前回（bd1effd、SW v242）のCSSグラデーション化に対するユーザー反応が「んーどうなんだろ」と微妙だったため、生成イラスト素材で作り直し。
+- 素材: 3x3シート1枚を生成（黒背景。青バスター弾／橙チャージ球／爆発／シアン斬撃弧／緑回復十字／紫ダーク弾／黄バルカン弾／赤敵弾／淡シアンスプレッド弾）。輝度で透過化し切り分け、キャノン弾は青弾の色相変換で追加。計10素材を css/attack-effects.css の --fx-* 変数へdata URI埋め込み（WebP、CSS約306KB）。生成元シート・切り分け素材・確認画像は作業側 ~/workspace/goals/battlenetwork-3d/files/attack-proof/（fx/、fx_contact.png）。リポジトリ未収録、正式化時にassets/へ分離。
+- 組込み: buster-projectile-layer.js の弾configを素材参照へ（表示サイズ拡大、rotateで進行方向へ）。enemy-attack-layer.js の敵弾も素材化し、前回位置との差分で回転。sword-effect-direct.js は --fx-slash を事前描画Canvasへ焼き込み（未読込時はグラデーションへフォールバック）。爆発・回復・チャージオーブ・scene側弾（cannon等）はCSSで素材化。projectile-shadow-renderer.js の性能用単色上書きと recovery-effect.js の回復粒子は、attack-effects.css 側の !important／詳細度で上書き。
+- 性能規約遵守: 発光は素材に焼き込み、box-shadow/filterは弾から除去。アニメーションはtransform/opacityのみ。判定・HitBox・弾速は未変更。
+- 保留: 実機での見え方確認（サイズ感・向き・斬撃の伸縮）。攻撃モーションは動画生成上限リセット2026-12-29 16:59 JST後。命中火花等の追加は未実施。

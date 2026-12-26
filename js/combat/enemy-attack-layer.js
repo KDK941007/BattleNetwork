@@ -60,18 +60,26 @@
   }
   function hideTelegraph(el){if(el)el.style.opacity='0'}
 
+  // 2026-12-27: 生成イラスト素材（--fx-bolt-enemy、右向き）へ差し替え。
+  // 進行方向は前回位置との差分から求めて回転させる（表示のみ、判定・速度は未変更）。
+  const projectileState=new WeakMap();
   function createProjectile(){
     const el=document.createElement('div');
     el.className='enemyTestProjectile';
-    el.style.cssText='opacity:0;position:absolute;width:28px;height:14px;border-radius:50%;background:radial-gradient(ellipse 42% 62% at 74% 50%,#fff 0 22%,#ffd9a8 44%,transparent 68%),radial-gradient(ellipse at 54% 50%,#ffb03a 0 28%,#ff5a3c 60%,rgba(200,20,40,.9) 88%,transparent 100%);border:0;box-shadow:0 0 9px rgba(255,90,60,.7);pointer-events:none;transform-origin:center;will-change:transform,opacity;contain:layout paint style;';
+    el.style.cssText='opacity:0;position:absolute;width:46px;height:30px;border-radius:0;background:var(--fx-bolt-enemy) center/contain no-repeat;border:0;box-shadow:none;filter:none;pointer-events:none;transform-origin:center;will-change:transform,opacity;contain:layout paint style;';
     layer.appendChild(el);
     return el;
   }
-  function showProjectile(el,x,y){if(!el)return;updateProjectile(el,x,y);el.style.opacity='1'}
+  function showProjectile(el,x,y){if(!el)return;projectileState.delete(el);updateProjectile(el,x,y);el.style.opacity='1'}
   function updateProjectile(el,x,y){
     if(!el||!Number.isFinite(x)||!Number.isFinite(y))return;
     const p=project(x,y);
-    el.style.transform=`translate3d(${p.x-14}px,${p.y-31}px,0)`;
+    let state=projectileState.get(el);
+    if(!state){state={x:p.x,y:p.y,angle:0};projectileState.set(el,state)}
+    const dx=p.x-state.x,dy=p.y-state.y;
+    if(Math.hypot(dx,dy)>0.5)state.angle=Math.atan2(dy,dx)*180/Math.PI;
+    state.x=p.x;state.y=p.y;
+    el.style.transform=`translate3d(${p.x-23}px,${p.y-39}px,0) rotate(${state.angle}deg)`;
   }
   function hideProjectile(el){if(el)el.style.opacity='0'}
   function createAreaMarker(){

@@ -192,8 +192,39 @@
     ctx.closePath();
   }
 
+  // 2026-12-27: 生成イラスト素材（--fx-slash）を事前描画Canvasへ焼き込む。
+  // 素材未読込時は従来のグラデーション描画へフォールバックする。
+  let slashImage=null;
+  (function loadSlashImage(){
+    try{
+      const raw=getComputedStyle(document.documentElement).getPropertyValue('--fx-slash').trim();
+      const match=raw.match(/url\(["']?(data:[^"')]+)["']?\)/);
+      if(!match)return;
+      const img=new Image();
+      img.onload=()=>{
+        slashImage=img;
+        for(const type of Object.keys(pools))for(const surface of pools[type])surface.redraw?.();
+      };
+      img.src=match[1];
+    }catch(error){/* フォールバック描画のまま */}
+  })();
+
   function drawModel(ctx,type){
     const g=swordGeometry(type);
+    if(slashImage){
+      const yTop=g.yTop*g.yScale,yBottom=g.yBottom*g.yScale;
+      ctx.save();
+      ctx.shadowColor='rgba(0,220,255,.55)';
+      ctx.shadowBlur=18;
+      ctx.drawImage(slashImage,g.left,yTop,g.xTip-g.left,yBottom-yTop);
+      ctx.shadowBlur=0;
+      ctx.lineWidth=2;
+      ctx.strokeStyle='rgba(225,252,255,.55)';
+      modelPath(ctx,type);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     const verticalHalf=type==='WIDE'?TILE*1.5:TILE*.5;
     const gradient=ctx.createLinearGradient(g.left,-verticalHalf,g.xTip,verticalHalf);
     gradient.addColorStop(0,'rgba(0,220,255,.70)');
@@ -247,15 +278,19 @@
     canvas.style.transformOrigin=`${originX}px ${originY}px`;
 
     const ctx=canvas.getContext('2d',{alpha:true,desynchronized:true})||canvas.getContext('2d');
-    if(ctx){
+    function redraw(){
+      if(!ctx)return;
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
       ctx.setTransform(DPR,0,0,DPR,0,0);
       ctx.translate(originX,originY);
       drawModel(ctx,type);
     }
+    redraw();
 
     layer.appendChild(canvas);
     nativeAppendChild(layer);
-    const surface={type,layer,canvas,busy:false,fade:null};
+    const surface={type,layer,canvas,busy:false,fade:null,redraw};
     pools[type].push(surface);
     return surface;
   }
