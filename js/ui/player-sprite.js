@@ -2,9 +2,9 @@
 const player=document.getElementById('player');if(!player)return;
 const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=18;
 // テスト用: 表示サイズ倍率（判定・HitBoxには影響しない）。正式化時にUIごと外す
-const SIZE_KEY='bn-nexia-sprite-scale';
+const SIZE_KEY='bn-nexia-sprite-scale-v2';
 let scale=parseFloat(localStorage.getItem(SIZE_KEY));
-if(!(scale>=0.8&&scale<=2.0))scale=1.3;
+if(!(scale>=0.8&&scale<=2.0))scale=1.6;
 let lastPos=null,dist=0,lastKey='',curDir=null,lastMoving=null,lastDir=0,lastFrame=0;
 function applyScale(){
  player.style.width=(CELL_W*scale)+'px';
