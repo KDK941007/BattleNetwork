@@ -1,8 +1,10 @@
 (()=>{ // ネクシア16方向スプライト（動画生成方式）: 向きは22.5度刻み、走行フレームは移動距離に同期
 const player=document.getElementById('player');if(!player)return;
 const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=18;
-let lastPos=null,dist=0,lastKey='';
-function dirIndex(dx,dy){const a=Math.atan2((dx+dy)*.36,(dx-dy)*.72)*180/Math.PI;return ((Math.round(a/22.5)%DIRS)+DIRS)%DIRS}
+let lastPos=null,dist=0,lastKey='',curDir=null;
+function dirIndex(dx,dy){const a=Math.atan2((dx+dy)*.36,(dx-dy)*.72)*180/Math.PI;
+ if(curDir!==null){let d=a-curDir*22.5;d=((d%360)+540)%360-180;if(Math.abs(d)<=16)return curDir}
+ curDir=((Math.round(a/22.5)%DIRS)+DIRS)%DIRS;return curDir}
 function tick(){requestAnimationFrame(tick);
  const api=window.BattleNetworkPlayer;if(!api||!api.getPosition||!api.getFacing)return;
  const pos=api.getPosition(),face=api.getFacing();
