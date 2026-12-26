@@ -1,17 +1,18 @@
 (()=>{
   const FIELD=window.BattleNetworkField;
+  const VIEW=window.BattleNetworkFieldView;
   const PLAYER=window.BattleNetworkPlayer;
   const ENEMY=window.BattleNetworkEnemy;
   const COMBAT_RANGE=window.BattleNetworkCombatRange;
   const scene=document.getElementById('scene');
   const aButton=document.getElementById('A');
   const queue=document.getElementById('queue');
-  if(!FIELD||!PLAYER||!ENEMY||!COMBAT_RANGE||!scene||!aButton||!queue)return;
+  if(!FIELD||!VIEW||!PLAYER||!ENEMY||!COMBAT_RANGE||!scene||!aButton||!queue)return;
 
-  const PX=.72,PY=.36;
-  const WORLD=FIELD.WORLD_SIZE;
-  const TILE=FIELD.TILE_SIZE;
-  const SW=WORLD*PX*2;
+  const PX=VIEW.PROJECTION_X,PY=VIEW.PROJECTION_Y;
+  const WORLD=VIEW.WORLD_SIZE;
+  const TILE=VIEW.TILE_SIZE;
+  const SW=VIEW.SCENE_WIDTH;
   let lastTileKey='';
   let triggerWatchId=0;
   let previewFrame=null;

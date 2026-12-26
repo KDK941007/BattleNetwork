@@ -1,13 +1,14 @@
 (()=>{
   const scene=document.getElementById('scene');
   const FIELD=window.BattleNetworkField;
-  if(!scene||!FIELD||scene.dataset.swordEffectHook==='v19')return;
-  scene.dataset.swordEffectHook='v19';
+  const VIEW=window.BattleNetworkFieldView;
+  if(!scene||!FIELD||!VIEW||scene.dataset.swordEffectHook==='v20')return;
+  scene.dataset.swordEffectHook='v20';
 
   const SWORD_ID='CHIP_0002';
   const WIDE_ID='CHIP_0003';
   const LONG_ID='CHIP_EXE4_S056';
-  const TILE=Number(FIELD.TILE_SIZE)||180;
+  const TILE=VIEW.TILE_SIZE;
   const DURATION=220;
   const DEFAULT_FORWARD_OFFSET=100;
   const VISUAL_LIFT=-130; // ネクシアの胸の高さ（地面から約130px、バスターのCHEST_HEIGHT_PXと同じ基準）
@@ -17,8 +18,8 @@
   const meleePreview=document.getElementById('meleePreview');
   const pools={SWORD:[],WIDE:[],LONG:[]};
   let activeEffects=0;
-  let projectionWidth=scene.clientWidth||5184;
-  let projectionHeight=scene.clientHeight||2592;
+  let projectionWidth=scene.clientWidth||VIEW.SCENE_WIDTH;
+  let projectionHeight=scene.clientHeight||VIEW.SCENE_HEIGHT;
 
   function applyProjectionSize(width,height){
     const nextWidth=Number(width),nextHeight=Number(height);
@@ -74,18 +75,17 @@
   }
 
   function projectionConstants(){
-    const world=Number(FIELD.WORLD_SIZE)||3600;
-    const width=projectionWidth||5184;
-    const height=projectionHeight||2592;
-    return {px:width/(world*2),py:height/(world*2),width,height,world};
+    return {
+      px:VIEW.PROJECTION_X,
+      py:VIEW.PROJECTION_Y,
+      width:projectionWidth||VIEW.SCENE_WIDTH,
+      height:projectionHeight||VIEW.SCENE_HEIGHT,
+      world:VIEW.WORLD_SIZE
+    };
   }
 
   function projectWorld(worldX,worldY){
-    const p=projectionConstants();
-    return {
-      x:(worldX-worldY)*p.px+p.width/2,
-      y:(worldX+worldY)*p.py
-    };
+    return VIEW.project(worldX,worldY);
   }
 
   function projectedBasis(){

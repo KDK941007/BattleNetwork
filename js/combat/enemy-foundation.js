@@ -1,10 +1,11 @@
 (()=>{
   const FIELD=window.BattleNetworkField;
+  const VIEW=window.BattleNetworkFieldView;
   const RANGE=window.BattleNetworkRangeGeometry;
-  if(!FIELD)throw new Error('BattleNetworkEnemy: logical field grid is not loaded.');
+  if(!FIELD||!VIEW)throw new Error('BattleNetworkEnemy: logical field grid is not loaded.');
   if(!RANGE)throw new Error('BattleNetworkEnemy: range geometry is not loaded.');
 
-  const PX=.72,PY=.36,SW=FIELD.WORLD_SIZE*PX*2,DEPTH_Z_BASE=100;
+  const PX=VIEW.PROJECTION_X,PY=VIEW.PROJECTION_Y,SW=VIEW.SCENE_WIDTH,DEPTH_Z_BASE=100;
   const enemies=[];
   const listeners=new Set();
   const DEFEAT_BANDS=Object.freeze([
@@ -14,7 +15,7 @@
   ]);
   let nextId=1;
 
-  function project(x,y){return{x:(x-y)*PX+SW/2,y:(x+y)*PY}}
+  const project=VIEW.project;
   function depthZAtWorld(x,y,tie=0){const p=project(x,y);return DEPTH_Z_BASE+Math.max(0,Math.round(p.y*10))+Math.trunc(Number(tie)||0)}
   function positive(value,fallback){const n=Number(value);return Number.isFinite(n)&&n>0?n:fallback}
   function finite(value,fallback=0){const n=Number(value);return Number.isFinite(n)?n:fallback}

@@ -1,6 +1,7 @@
 (()=>{ // ネクシア16方向スプライト（動画生成方式）: 向きは22.5度刻み、走行フレームは移動距離に同期
 const player=document.getElementById('player');if(!player)return;
-const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=22;
+const VIEW=window.BattleNetworkFieldView;if(!VIEW)return;
+const CELL_W=VIEW.PLAYER_CELL_WIDTH,CELL_H=VIEW.PLAYER_CELL_HEIGHT,FRAMES=16,DIRS=16,STRIDE_PX=22;
 // ステータス連動: 移動スピード(moveSpeed)の基準値。脚の回転速度に(moveSpeed/基準値)を乗じ、
 // 移動スピードのステータスが上がるほど距離同期分に加えて脚自体も速く回る仕様（2026-12-26ユーザー決定）
 const BASE_MOVE_SPEED=300;
@@ -10,7 +11,7 @@ const BASE_MOVE_SPEED=300;
 // 上方向（インデックス10〜14）は実機で速く見えたため追加で約0.82〜0.9倍（2026-12-26）
 const DIR_SPEED=[0.36,0.59,0.86,1.08,1.5,1.04,0.85,0.58,0.36,0.57,0.57,1.0,0.75,0.99,0.57,0.57];
 // 表示サイズ倍率（判定・HitBoxには影響しない）。正式値1.6倍（2026-12-26ユーザー決定、テスト用スライダーは2026-12-27削除）
-const scale=1.6;
+const scale=VIEW.PLAYER_DISPLAY_SCALE;
 // 走行アニメーション速度倍率（方向別係数の相対関係は維持）。正式値3.0倍（2026-12-26ユーザー決定）
 const speedScale=3.0;
 let lastPos=null,phase=0,lastKey='',curDir=null,lastMoving=null,lastDir=0,lastFrame=0;
@@ -27,7 +28,7 @@ function applyScale(){
   ?`${-lastFrame*CELL_W*scale}px ${-lastDir*CELL_H*scale}px`
   :`${-lastDir*CELL_W*scale}px 0px`;
 }
-function dirIndex(dx,dy){const a=Math.atan2((dx+dy)*.36,(dx-dy)*.72)*180/Math.PI;
+function dirIndex(dx,dy){const a=VIEW.directionAngleDegrees(dx,dy);
  if(curDir!==null){let d=a-curDir*22.5;d=((d%360)+540)%360-180;if(Math.abs(d)<=16)return curDir}
  curDir=((Math.round(a/22.5)%DIRS)+DIRS)%DIRS;return curDir}
 function tick(){requestAnimationFrame(tick);
@@ -36,7 +37,7 @@ function tick(){requestAnimationFrame(tick);
  let moved=0;
  if(lastPos){const wx=pos.x-lastPos.x,wy=pos.y-lastPos.y;
   // フレーム進行は画面座標の移動距離基準（ワールド基準だと投影で方向により脚の速さがばらつく）
-  moved=Math.hypot((wx-wy)*.72,(wx+wy)*.36)}
+  const delta=VIEW.projectDelta(wx,wy);moved=Math.hypot(delta.x,delta.y)}
  lastPos={x:pos.x,y:pos.y};
  const moving=moved>0.01;
  const dir=dirIndex(face.x,face.y);

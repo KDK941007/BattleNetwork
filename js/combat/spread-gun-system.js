@@ -3,14 +3,15 @@
   const ENEMY=window.BattleNetworkEnemy;
   const RELATIVE=window.BattleNetworkRelativeCellRange;
   const FIELD=window.BattleNetworkField;
+  const VIEW=window.BattleNetworkFieldView;
   const MASTER=window.BattleNetworkMaster;
   const KOKORO=window.BattleNetworkKokoro;
   const scene=document.getElementById('scene');
-  if(!RANGE||!ENEMY||!RELATIVE||!FIELD||!scene)throw new Error('BattleNetworkSpreadGun: required dependency is missing.');
+  if(!RANGE||!ENEMY||!RELATIVE||!FIELD||!VIEW||!scene)throw new Error('BattleNetworkSpreadGun: required dependency is missing.');
 
   const CHIP_ID='CHIP_EXE4_S008';
   const VISUAL_MS=450;
-  const PX=.72,PY=.36,SW=FIELD.WORLD_SIZE*PX*2;
+  const PX=VIEW.PROJECTION_X,PY=VIEW.PROJECTION_Y,SW=VIEW.SCENE_WIDTH;
   const OFFSETS=Object.freeze([
     Object.freeze({forward:-1,lateral:-1}),Object.freeze({forward:-1,lateral:0}),Object.freeze({forward:-1,lateral:1}),
     Object.freeze({forward:0,lateral:-1}),Object.freeze({forward:0,lateral:1}),

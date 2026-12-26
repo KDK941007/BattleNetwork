@@ -2,7 +2,8 @@
   const battle=document.getElementById('battle');
   const scene=document.getElementById('scene');
   const field=window.BattleNetworkField;
-  if(!battle||!scene||!field)return;
+  const view=window.BattleNetworkFieldView;
+  if(!battle||!scene||!field||!view)return;
 
   const layer=document.createElement('div');
   layer.id='combatPreviewLayer';
@@ -53,7 +54,7 @@
     width=nextWidth;height=nextHeight;
     layer.style.width=`${width}px`;
     layer.style.height=`${height}px`;
-    px=width/(field.WORLD_SIZE*2);py=height/(field.WORLD_SIZE*2);
+    px=view.PROJECTION_X;py=view.PROJECTION_Y;
     svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
     lastPolygonGeometry='';lastPolygonTransform='';lastEllipseGeometry='';lastEllipseTransform='';
     return true;
@@ -71,7 +72,7 @@
     window.addEventListener('resize',refreshProjection,{passive:true});
   }
 
-  function project(point){return{x:(point.x-point.y)*px+width/2,y:(point.x+point.y)*py}}
+  function project(point){return view.project(point.x,point.y)}
   function setActiveShape(next){
     if(activeShape===next)return;
     activeShape=next;

@@ -21,13 +21,14 @@
   function installEffect(){
     const scene=document.getElementById('scene');
     const FIELD=window.BattleNetworkField;
+    const VIEW=window.BattleNetworkFieldView;
     const COMBAT=window.BattleNetworkCombatRange;
     const PLAYER=window.BattleNetworkPlayer;
-    if(!scene||!FIELD||!COMBAT||!PLAYER||scene.dataset.miniBombEffect==='v8')return;
+    if(!scene||!FIELD||!VIEW||!COMBAT||!PLAYER||scene.dataset.miniBombEffect==='v8')return;
     scene.dataset.miniBombEffect='v8';
 
     const BOMB_ID='CHIP_0004';
-    const PX=.72,PY=.36,SW=FIELD.WORLD_SIZE*PX*2;
+    const PX=VIEW.PROJECTION_X,PY=VIEW.PROJECTION_Y,SW=VIEW.SCENE_WIDTH;
     const ART=MASTER.createGameCompatibilityData?.().CHIP?.BOMB?.image||'./assets/chips/ミニボム.png';
     const delayValue=Number(MASTER.createGameCompatibilityData?.().CHIP?.BOMB?.explosionDelay);
     const BASE_DELAY_MS=Math.max(0,(Number.isFinite(delayValue)?delayValue:.28)*1000);

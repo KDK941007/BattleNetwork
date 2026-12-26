@@ -1,9 +1,9 @@
 (()=>{
-  const FIELD=window.BattleNetworkField,ENEMY=window.BattleNetworkEnemy,PLAYER=window.BattleNetworkPlayer,RUNTIME=window.BattleNetworkEnemy1Runtime;
+  const FIELD=window.BattleNetworkField,VIEW=window.BattleNetworkFieldView,ENEMY=window.BattleNetworkEnemy,PLAYER=window.BattleNetworkPlayer,RUNTIME=window.BattleNetworkEnemy1Runtime;
   const battle=document.getElementById('battle'),scene=document.getElementById('scene');
-  if(!FIELD||!ENEMY||!PLAYER||!RUNTIME||!battle||!scene)return;
+  if(!FIELD||!VIEW||!ENEMY||!PLAYER||!RUNTIME||!battle||!scene)return;
 
-  const PX=.72,PY=.36,SW=FIELD.WORLD_SIZE*PX*2,SH=FIELD.WORLD_SIZE*PY*2,NS='http://www.w3.org/2000/svg';
+  const PX=VIEW.PROJECTION_X,PY=VIEW.PROJECTION_Y,SW=VIEW.SCENE_WIDTH,SH=VIEW.SCENE_HEIGHT,NS='http://www.w3.org/2000/svg';
   const LIMIT=Object.freeze({min:.1,max:2,step:.1});
   const OFFSET_STEP=.1;
   const SELECTED=Object.freeze({diameterTiles:.7,playerOffsetTiles:0,enemyOffsetTiles:-.3});
@@ -14,7 +14,7 @@
   const playerEllipse=document.createElementNS(NS,'ellipse');
   playerEllipse.setAttribute('fill','rgba(76,229,255,.12)');playerEllipse.setAttribute('stroke','rgba(76,229,255,.98)');playerEllipse.setAttribute('stroke-width','7');playerEllipse.setAttribute('stroke-dasharray','18 10');playerEllipse.setAttribute('vector-effect','non-scaling-stroke');svg.appendChild(playerEllipse);scene.appendChild(svg);
   const enemyEllipses=new Map();let requested=false,frame=null;
-  function project(x,y){return{x:(x-y)*PX+SW/2,y:(x+y)*PY}}
+  const project=VIEW.project;
   function offsetWorld(position,offsetTiles){
     const delta=FIELD.toWorldDistance(offsetTiles)/Math.SQRT2;
     return{x:position.x+delta,y:position.y+delta};

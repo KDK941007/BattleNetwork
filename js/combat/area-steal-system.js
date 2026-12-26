@@ -1,5 +1,6 @@
 (()=>{
   const FIELD=window.BattleNetworkField;
+  const VIEW=window.BattleNetworkFieldView;
   const PLAYER=window.BattleNetworkPlayer;
   const ENEMY=window.BattleNetworkEnemy;
   const AI=window.BattleNetworkEnemyAI;
@@ -11,10 +12,10 @@
   const Y=document.getElementById('Y');
   const joy=document.getElementById('joy');
   const queue=document.getElementById('queue');
-  if(!FIELD||!PLAYER||!ENEMY||!AI||!battle||!scene||!A||!queue)return;
+  if(!FIELD||!VIEW||!PLAYER||!ENEMY||!AI||!battle||!scene||!A||!queue)return;
 
   const SVG_NS='http://www.w3.org/2000/svg';
-  const PX=.72,PY=.36,SW=FIELD.WORLD_SIZE*PX*2,SH=FIELD.WORLD_SIZE*PY*2;
+  const PX=VIEW.PROJECTION_X,PY=VIEW.PROJECTION_Y,SW=VIEW.SCENE_WIDTH,SH=VIEW.SCENE_HEIGHT;
   const PAUSE_REASON='AREA_STEAL_SELECTION';
   const RANGE_TILES=4;
   const SELECTION_TIME_SEC=2;
@@ -23,7 +24,7 @@
   let savedControlPointerEvents=null;
 
   function firstQueuedName(){return queue.querySelector('.q:not(.empty)')?.textContent?.trim()||''}
-  function project(x,y){return{x:(x-y)*PX+SW/2,y:(x+y)*PY}}
+  const project=VIEW.project;
   function playerLandingBounds(center){const hit=PLAYER.getHitBox?.();if(!hit)return null;const halfW=Number(hit.width)/2,halfH=Number(hit.height)/2,offsetX=Number(hit.offsetX)||0,offsetY=Number(hit.offsetY)||0,cx=center.x+offsetX,cy=center.y+offsetY;return{left:cx-halfW,right:cx+halfW,top:cy-halfH,bottom:cy+halfH,width:Number(hit.width),height:Number(hit.height),centerX:cx,centerY:cy}}
   function getSettings(){return{rangeTiles:RANGE_TILES,selectionTimeSec:SELECTION_TIME_SEC}}
   function isInRange(row,col,origin,rangeTiles=RANGE_TILES){

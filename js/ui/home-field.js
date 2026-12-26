@@ -1,18 +1,17 @@
 (()=>{ // 通常フィールド（ホーム）: スタート画面（ミッション選択）から入る先。正式仕様は未確定（HANDOVER.md参照）
 const battle=document.getElementById('battle');if(!battle)return;
-// バトルと同じ投影・スプライト仕様を再利用する（player-sprite.js / css/player-sprite.css）
-// フィールド寸法・投影はバトルと同一（WORLD_SIZE=3600、TILE_SIZE=180、PX=.72、PY=.36）
-const WORLD=3600,TILE=180,PX=.72,PY=.36,SW=WORLD*PX*2,SH=WORLD*PY*2,DEAD=.12;
-const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=22,SCALE=1.6,SPEED_SCALE=3.0,BASE_MOVE_SPEED=300;
+// 投影・倍率・タイル寸法・ネクシア表示サイズはバトルと共通のfield-view.jsを使う。
+// 数値を変える場合はバトル側を正としてfield-view.jsを変更し、両画面へ反映する。
+const VIEW=window.BattleNetworkFieldView;if(!VIEW)return;
+const WORLD=VIEW.WORLD_SIZE,TILE=VIEW.TILE_SIZE,SW=VIEW.SCENE_WIDTH,SH=VIEW.SCENE_HEIGHT,DEAD=.12;
+const FRAMES=16,DIRS=16,STRIDE_PX=22,SPEED_SCALE=3.0,BASE_MOVE_SPEED=300;
 const DIR_SPEED=[0.36,0.59,0.86,1.08,1.5,1.04,0.85,0.58,0.36,0.57,0.57,1.0,0.75,0.99,0.57,0.57];
 // 移動速度は仮値。正式な移動速度・ステータス連動は未確定
 // 通常は歩き（歩行モーション素材は未作成のため走行スプライトの脚速度を落として暫定表現）、B押下中は走り
 const WALK_SPEED=240,RUN_SPEED=450,WALK_PHASE_SCALE=SPEED_SCALE*.55;
-// ワールド（床・地点）のカメラ倍率はバトルと同じ設定値をそのまま使う。
-// キャラの表示サイズには使わない（キャラ表示高はcss/home-field.cssで32dvhに直接指定。2026-12-27）
-function zoom(){
- const z=window.BattleNetworkCameraZoomSettings?.get?.();
- return Number.isFinite(z)&&z>0?Math.max(.2,Math.min(.62,z)):.58}
+// バトルの実効倍率は共通関数のgetEffectiveZoom()で取得する。
+// フィールド倍率とキャラ表示寸法の両方をこの倍率から決め、画面高比の固定値は使わない。
+const zoom=VIEW.getEffectiveZoom;
 const SPOTS=[
  {id:'shop',label:'ショップ（仮）',icon:'店',x:1008,y:1008,action:'調べる（仮）',toast:'ショップは未実装です（仮表示）'},
  {id:'mission',label:'ミッション受注（仮）',icon:'任',x:2592,y:1008,action:'調べる（仮）',toast:'ミッション受注は未実装です（仮表示）'},
@@ -20,8 +19,8 @@ const SPOTS=[
 ];
 const NEAR_RADIUS=280;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const proj=(x,y)=>({x:(x-y)*PX+SW/2,y:(x+y)*PY});
-function screenToWorld(x,y){const wx=(x/PX+y/PY)/2,wy=(y/PY-x/PX)/2,l=Math.hypot(wx,wy)||1;return{x:wx/l,y:wy/l}}
+const proj=VIEW.project;
+const screenToWorld=VIEW.screenDirectionToWorld;
 
 const root=document.createElement('section');
 root.className='homeField';root.setAttribute('aria-label','通常フィールド（仮）');
@@ -65,9 +64,8 @@ const spotEls=SPOTS.map(spot=>{
 });
 const playerEl=document.createElement('div');
 playerEl.className='player nexiaSprite homePlayer';
-// キャラ要素はワールド（縮小transform付き）の外に置き、表示高をCSSで32dvhに直接指定する。
-// 倍率の逆算・保存値・設定参照では実機で小さいままになる問題が繰り返したため、
-// サイズ決定を計算方式から切り離した（2026-12-27）。位置だけワールド座標から画面座標へ変換する
+// キャラ要素はワールド（縮小transform付き）の外に置くが、表示寸法はrender()で
+// 共通関数のplayerDisplaySize(zoom)から指定し、バトル側と一致させる。
 root.appendChild(playerEl);
 const prompt=root.querySelector('.homePrompt'),promptText=root.querySelector('.homePromptText'),
  promptBtn=root.querySelector('.homePromptBtn'),toast=root.querySelector('.homeToast'),
@@ -95,24 +93,24 @@ let viewW=0,viewH=0,joyId=null,joyRect=null;
 const keys=new Set();
 
 function measure(){viewW=root.clientWidth;viewH=root.clientHeight}
-function dirIndex(dx,dy){const a=Math.atan2((dx+dy)*PY,(dx-dy)*PX)*180/Math.PI;
+function dirIndex(dx,dy){const a=VIEW.directionAngleDegrees(dx,dy);
  if(s.curDir!==null){let d=a-s.curDir*22.5;d=((d%360)+540)%360-180;if(Math.abs(d)<=16)return s.curDir}
  s.curDir=((Math.round(a/22.5)%DIRS)+DIRS)%DIRS;return s.curDir}
 function render(moving,running){
  const p=proj(s.x,s.y),z=zoom();
- const vw=viewW/z,vh=viewH/z;
- const camX=clamp(p.x-vw/2,0,Math.max(0,SW-vw)),camY=clamp(p.y-vh*.58,0,Math.max(0,SH-vh));
+ const camera=VIEW.cameraTarget(s,viewW,viewH,z),camX=camera.x,camY=camera.y;
  world.style.transform=`scale(${z}) translate(${-camX}px,${-camY}px)`;
- // キャラは画面座標で配置する。表示高32dvh・幅は縦横比108:136（css/home-field.cssで直接指定）。
+ // キャラは画面座標で配置し、寸法はバトルと共通のplayerDisplaySize(zoom)で指定する。
  // 足元（セル下端中央）をワールド座標の投影位置に合わせる
- const ph=playerEl.offsetHeight||viewH*.32,pw=playerEl.offsetWidth||ph*CELL_W/CELL_H;
+ const playerSize=VIEW.playerDisplaySize(z),ph=playerSize.height,pw=playerSize.width;
+ playerEl.style.height=ph+'px';playerEl.style.width=pw+'px';
  const sx=(p.x-camX)*z,sy=(p.y-camY)*z;
  playerEl.style.transform=`translate(${sx-pw/2}px,${sy-ph}px)`;
  const dir=dirIndex(s.dx,s.dy),frame=moving?Math.floor(s.phase)%FRAMES:0;
  const key=(moving?'run':'idle')+':'+dir+':'+frame;
  if(key!==s.lastKey){s.lastKey=key;
   playerEl.classList.toggle('nexiaRunning',moving);
-  // シート内位置は%指定にし、要素サイズ（32dvh）へ自動追従させる
+  // シート内位置は%指定にし、実効倍率で決まる要素サイズへ自動追従させる
   playerEl.style.backgroundSize=moving?(FRAMES*100)+'% '+(DIRS*100)+'%':(DIRS*100)+'% 100%';
   playerEl.style.backgroundPosition=moving?`${frame/(FRAMES-1)*100}% ${dir/(DIRS-1)*100}%`:`${dir/(DIRS-1)*100}% 0%`;}
  const mode=!moving?'':(running?'走り':'歩き');
@@ -142,7 +140,7 @@ function tick(t){
  if(moving){
   const speed=running?RUN_SPEED:WALK_SPEED;
   const nx=clamp(s.x+ix*speed*dt,0,WORLD),ny=clamp(s.y+iy*speed*dt,0,WORLD);
-  const moved=Math.hypot(((nx-s.x)-(ny-s.y))*PX,((nx-s.x)+(ny-s.y))*PY);
+  const delta=VIEW.projectDelta(nx-s.x,ny-s.y),moved=Math.hypot(delta.x,delta.y);
   s.x=nx;s.y=ny;s.dx=ix/amt;s.dy=iy/amt;
   const ms=window.BattleNetworkPlayer?.getParameters?.().moveSpeed;
   const statScale=(Number.isFinite(ms)&&ms>0?ms:BASE_MOVE_SPEED)/BASE_MOVE_SPEED;

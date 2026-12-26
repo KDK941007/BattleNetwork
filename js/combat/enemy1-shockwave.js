@@ -1,14 +1,14 @@
 (()=>{
-  const AI=window.BattleNetworkEnemyAI,FIELD=window.BattleNetworkField,ENEMY=window.BattleNetworkEnemy,PLAYER=window.BattleNetworkPlayer,PLAYER_DAMAGE=window.BattleNetworkPlayerDamage,LAYER=window.BattleNetworkEnemyAttackLayer,RUNTIME=window.BattleNetworkEnemy1Runtime;
-  if(!AI||!FIELD||!ENEMY||!PLAYER||!PLAYER_DAMAGE||!LAYER||!RUNTIME)throw new Error('BattleNetworkEnemy1Shockwave: required dependency is missing.');
+  const AI=window.BattleNetworkEnemyAI,FIELD=window.BattleNetworkField,VIEW=window.BattleNetworkFieldView,ENEMY=window.BattleNetworkEnemy,PLAYER=window.BattleNetworkPlayer,PLAYER_DAMAGE=window.BattleNetworkPlayerDamage,LAYER=window.BattleNetworkEnemyAttackLayer,RUNTIME=window.BattleNetworkEnemy1Runtime;
+  if(!AI||!FIELD||!VIEW||!ENEMY||!PLAYER||!PLAYER_DAMAGE||!LAYER||!RUNTIME)throw new Error('BattleNetworkEnemy1Shockwave: required dependency is missing.');
   const BEHAVIOR_ID='ENEMY1_GROUND_SHOCKWAVE',DAMAGE=RUNTIME.getAttackDefaults().damage;
   const TEST_STATUS_MS=Number(PLAYER.HIT_STUN_MS)||300;
   // enemy-attack-layer renders this projectile as 28x14px with a 2px border
-  // under the same .72/.36 isometric projection. Convert that visible footprint
+  // under the shared isometric projection. Convert that visible footprint
   // back to world-space so a ground shockwave stops before any visible part crosses a hole.
   const PROJECTILE_GROUND_RADIUS_WORLD=Math.max(
-    (14+2)/(Math.SQRT2*.72),
-    (7+2)/(Math.SQRT2*.36)
+    (14+2)/(Math.SQRT2*VIEW.PROJECTION_X),
+    (7+2)/(Math.SQRT2*VIEW.PROJECTION_Y)
   );
   const style=document.createElement('style');
   style.dataset.testOnly='enemy1-telegraph-glow';

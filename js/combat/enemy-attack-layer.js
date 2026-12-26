@@ -2,7 +2,8 @@
   const battle=document.getElementById('battle');
   const scene=document.getElementById('scene');
   const FIELD=window.BattleNetworkField;
-  if(!battle||!scene||!FIELD)throw new Error('BattleNetworkEnemyAttackLayer: required dependency is missing.');
+  const VIEW=window.BattleNetworkFieldView;
+  if(!battle||!scene||!FIELD||!VIEW)throw new Error('BattleNetworkEnemyAttackLayer: required dependency is missing.');
 
   const layer=document.createElement('div');
   layer.id='enemyAttackLayer';
@@ -16,10 +17,10 @@
   layer.style.zIndex='8';
   battle.appendChild(layer);
 
-  const PX=.72,PY=.36,SW=FIELD.WORLD_SIZE*PX*2;
+  const PX=VIEW.PROJECTION_X,PY=VIEW.PROJECTION_Y,SW=VIEW.SCENE_WIDTH;
   let lastSceneTransform='';
 
-  function project(x,y){return{x:(x-y)*PX+SW/2,y:(x+y)*PY}}
+  const project=VIEW.project;
   function syncTransform(){
     const next=scene.style.transform||'';
     if(next!==lastSceneTransform){layer.style.transform=next;lastSceneTransform=next}

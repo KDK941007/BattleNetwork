@@ -4,26 +4,19 @@
   const editTopBar=document.getElementById('editTopBar');
   const resetButton=document.getElementById('resetSettings');
   const field=window.BattleNetworkField;
+  const view=window.BattleNetworkFieldView;
   const playerApi=window.BattleNetworkPlayer;
-  if(!battle||!scene||!editTopBar||!field||!playerApi)return;
+  if(!battle||!scene||!editTopBar||!field||!view||!playerApi)return;
 
   // 旧キーV1は初期値バグ（未保存時に下限0.20で動く）や古い保存値に引きずられるため使わない。
   // 保存値を確実に切り離すためV2へ移行し、未保存時は既定0.58から始める（2026-12-27）
-  const STORAGE_KEY='battleNetworkCameraZoomV2';
-  const MIN_ZOOM=.20;
-  const MAX_ZOOM=.62;
-  const DEFAULT_ZOOM=.58;
-  const PX=.72,PY=.36,SW=field.WORLD_SIZE*PX*2,SH=field.WORLD_SIZE*PY*2,FOLLOW=.14;
-  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-  const project=(x,y)=>({x:(x-y)*PX+SW/2,y:(x+y)*PY});
+  const STORAGE_KEY=view.CAMERA_STORAGE_KEY;
+  const MIN_ZOOM=view.CAMERA_MIN_ZOOM;
+  const MAX_ZOOM=view.CAMERA_MAX_ZOOM;
+  const DEFAULT_ZOOM=view.CAMERA_DEFAULT_ZOOM;
+  const FOLLOW=view.CAMERA_FOLLOW;
 
-  function loadZoom(){
-    const raw=localStorage.getItem(STORAGE_KEY);
-    const value=raw===null?NaN:Number(raw);
-    return Number.isFinite(value)&&value>0?clamp(value,MIN_ZOOM,MAX_ZOOM):DEFAULT_ZOOM;
-  }
-
-  let zoom=loadZoom();
+  let zoom=view.loadZoom();
   let cameraX=0,cameraY=0,initialized=false,lastTime=performance.now();
   let battleWidth=battle.clientWidth,battleHeight=battle.clientHeight;
 
@@ -62,7 +55,7 @@
   function saveZoom(){localStorage.setItem(STORAGE_KEY,String(zoom))}
 
   function setZoom(value,save=true){
-    const next=clamp(Number(value),MIN_ZOOM,MAX_ZOOM);
+    const next=view.clampZoom(value);
     if(!Number.isFinite(next))return;
     zoom=next;
     initialized=false;
@@ -80,14 +73,7 @@
   }
 
   function getCameraTarget(){
-    const position=playerApi.getPosition();
-    const p=project(position.x,position.y);
-    const viewportWidth=battleWidth/zoom;
-    const viewportHeight=battleHeight/zoom;
-    return{
-      x:clamp(p.x-viewportWidth/2,0,Math.max(0,SW-viewportWidth)),
-      y:clamp(p.y-viewportHeight*.58,0,Math.max(0,SH-viewportHeight))
-    };
+    return view.cameraTarget(playerApi.getPosition(),battleWidth,battleHeight,zoom);
   }
 
   function loop(now){

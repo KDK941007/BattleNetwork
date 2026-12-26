@@ -2,7 +2,8 @@
   const scene=document.getElementById('scene');
   const layer=document.getElementById('combatPreviewLayer');
   const field=window.BattleNetworkField;
-  if(!scene||!layer||!field)return;
+  const view=window.BattleNetworkFieldView;
+  if(!scene||!layer||!field||!view)return;
 
   const SVG_NS='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(SVG_NS,'svg');
@@ -23,7 +24,7 @@
     if(!(nextWidth>0)||!(nextHeight>0))return false;
     if(nextWidth===width&&nextHeight===height)return true;
     width=nextWidth;height=nextHeight;
-    px=width/(field.WORLD_SIZE*2);py=height/(field.WORLD_SIZE*2);
+    px=view.PROJECTION_X;py=view.PROJECTION_Y;
     svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
     lastPath='';lastTransform='';
     return true;
@@ -41,7 +42,7 @@
     window.addEventListener('resize',refreshProjection,{passive:true});
   }
 
-  function project(point){return{x:(point.x-point.y)*px+width/2,y:(point.x+point.y)*py}}
+  function project(point){return view.project(point.x,point.y)}
   function hide(){return perfMeasure('bomb hide',()=>{if(!visible)return;svg.classList.remove('show');visible=false;perfTrace('bomb:hidden')})}
 
   function render(origin,target){

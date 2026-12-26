@@ -1,7 +1,7 @@
 (()=>{
 const $=id=>document.getElementById(id),shell=document.querySelector('.shell'),battle=$('battle'),scene=$('scene'),player=$('player'),arrow=$('arrow'),joy=$('joy'),knob=$('knob'),A=$('A'),B=$('B'),X=$('X'),Y=$('Y');
-const FIELD=window.BattleNetworkField,RANGE=window.BattleNetworkRangeGeometry,RANGE_PREVIEW=window.BattleNetworkRangePreview,BOMB_PREVIEW=window.BattleNetworkBombPreview,B_ATTACK=window.BattleNetworkBAttack,P_SHADOW=window.BattleNetworkProjectileShadow,B_PROJECTILE=window.BattleNetworkBusterProjectile,ENEMY=window.BattleNetworkEnemy,PLAYER_HEALTH=window.BattleNetworkPlayerHealth,PARAMS=window.BattleNetworkParameters;
-if(!FIELD)throw new Error('BattleNetwork: logical field grid is not loaded.');
+const FIELD=window.BattleNetworkField,VIEW=window.BattleNetworkFieldView,RANGE=window.BattleNetworkRangeGeometry,RANGE_PREVIEW=window.BattleNetworkRangePreview,BOMB_PREVIEW=window.BattleNetworkBombPreview,B_ATTACK=window.BattleNetworkBAttack,P_SHADOW=window.BattleNetworkProjectileShadow,B_PROJECTILE=window.BattleNetworkBusterProjectile,ENEMY=window.BattleNetworkEnemy,PLAYER_HEALTH=window.BattleNetworkPlayerHealth,PARAMS=window.BattleNetworkParameters;
+if(!FIELD||!VIEW)throw new Error('BattleNetwork: logical field grid is not loaded.');
 if(!RANGE||!RANGE_PREVIEW||!BOMB_PREVIEW)throw new Error('BattleNetwork: combat range system is not loaded.');
 if(!B_ATTACK)throw new Error('BattleNetwork: B attack system is not loaded.');
 if(!P_SHADOW)throw new Error('BattleNetwork: projectile shadow system is not loaded.');
@@ -9,8 +9,8 @@ if(!B_PROJECTILE)throw new Error('BattleNetwork: buster projectile layer is not 
 if(!ENEMY)throw new Error('BattleNetwork: enemy foundation is not loaded.');
 if(!PLAYER_HEALTH)throw new Error('BattleNetwork: player health is not loaded.');
 if(!PARAMS)throw new Error('BattleNetwork: parameter system is not loaded.');
-const WORLD=FIELD.WORLD_SIZE,PX=.72,PY=.36,SW=WORLD*PX*2,SH=WORLD*PY*2,DEAD=.12,FOLLOW=.14,CAMERA_ZOOM=.62,CUSTOM_TIME=10,LONG_PRESS_MS=450,LONG_PRESS_MOVE_TOLERANCE=28,HIT_STUN_MS=300;
-const PLAYER_VISUAL=Object.freeze({width:108,height:136});
+const WORLD=VIEW.WORLD_SIZE,PX=VIEW.PROJECTION_X,PY=VIEW.PROJECTION_Y,SW=VIEW.SCENE_WIDTH,SH=VIEW.SCENE_HEIGHT,DEAD=.12,FOLLOW=VIEW.CAMERA_FOLLOW,CAMERA_ZOOM=VIEW.CAMERA_FALLBACK_ZOOM,CUSTOM_TIME=10,LONG_PRESS_MS=450,LONG_PRESS_MOVE_TOLERANCE=28,HIT_STUN_MS=300;
+const PLAYER_VISUAL=VIEW.PLAYER_VISUAL;
 const PLAYER_HITBOX=Object.freeze({width:FIELD.TILE_SIZE*1.32,height:FIELD.TILE_SIZE*1.32,offsetX:0,offsetY:0});
 const {CHIP,ATTR_IMAGE,ATTR_LABEL}=window.BattleNetworkMaster.createGameCompatibilityData();
 const ATTACK10=window.BattleNetworkAttack10;if(!ATTACK10)throw new Error('BattleNetwork: Attack+10 modifier system is not loaded.');
@@ -28,10 +28,10 @@ function loadSettings(){try{const v=JSON.parse(localStorage.getItem('battleNetwo
 function saveSettings(){localStorage.setItem('battleNetworkControlsV3',JSON.stringify(controlSettings))}
 function refreshBattleSize(){battleWidth=battle.clientWidth;battleHeight=battle.clientHeight}
 function applyControls(){const l=controlSettings.left;joy.style.left=l.x+'px';joy.style.bottom=l.bottom+'px';joy.style.transform=`scale(${l.scale})`;joy.style.opacity=l.opacity;['A','B','X','Y'].forEach(k=>{const el=elements[k],v=controlSettings[k];el.style.right=v.right+'px';el.style.bottom=v.bottom+'px';el.style.transform=`scale(${v.scale})`;el.style.opacity=v.opacity});activeJoyRect=null;updateSelectionLabel()}
-function proj(x,y){return{x:(x-y)*PX+SW/2,y:(x+y)*PY}}
-function angle(dx,dy){return Math.atan2((dx+dy)*PY,(dx-dy)*PX)*180/Math.PI}
+const proj=VIEW.project;
+const angle=VIEW.directionAngleDegrees;
 function unit(dx,dy){let x=(dx-dy)*PX,y=(dx+dy)*PY,l=Math.hypot(x,y)||1;return{x:x/l,y:y/l}}
-function camera(){let p=proj(s.x,s.y),vw=battleWidth/CAMERA_ZOOM,vh=battleHeight/CAMERA_ZOOM;return{x:clamp(p.x-vw/2,0,SW-vw),y:clamp(p.y-vh*.58,0,SH-vh)}}
+function camera(){return VIEW.cameraTarget(s,battleWidth,battleHeight,CAMERA_ZOOM)}
 function playerParams(){return PARAMS.getEffective('player')}
 function updatePlayerTile(){let tile=FIELD.getTileAtWorld(s.x,s.y);if(!tile)return;let changed=s.tileRow!==tile.row||s.tileCol!==tile.col||s.currentTerrain!==tile.currentTerrain;s.currentTile=tile;if(!changed)return;s.tileRow=tile.row;s.tileCol=tile.col;s.currentTerrain=tile.currentTerrain;player.dataset.tileRow=String(tile.row);player.dataset.tileCol=String(tile.col);player.dataset.terrain=tile.currentTerrain}
 function getPlayerBoundsAt(x=s.x,y=s.y){let centerX=x+PLAYER_HITBOX.offsetX,centerY=y+PLAYER_HITBOX.offsetY,halfW=PLAYER_HITBOX.width/2,halfH=PLAYER_HITBOX.height/2;return Object.freeze({left:centerX-halfW,right:centerX+halfW,top:centerY-halfH,bottom:centerY+halfH,width:PLAYER_HITBOX.width,height:PLAYER_HITBOX.height,centerX,centerY})}

@@ -1,19 +1,15 @@
 (()=>{
   const field = window.BattleNetworkField;
+  const view = window.BattleNetworkFieldView;
   const scene = document.getElementById('scene');
   const floor = scene?.querySelector('.floor');
 
-  if (!field || !scene || !floor) return;
+  if (!field || !view || !scene || !floor) return;
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  function project(worldX, worldY, width, height) {
-    const px = width / (field.WORLD_SIZE * 2);
-    const py = height / (field.WORLD_SIZE * 2);
-    return {
-      x: (worldX - worldY) * px + width / 2,
-      y: (worldX + worldY) * py
-    };
+  function project(worldX, worldY) {
+    return view.project(worldX, worldY);
   }
 
   function createLine(x1, y1, x2, y2, axis, index, edge) {
@@ -29,8 +25,8 @@
   }
 
   function render() {
-    const width = scene.clientWidth;
-    const height = scene.clientHeight;
+    const width = view.SCENE_WIDTH;
+    const height = view.SCENE_HEIGHT;
     if (!width || !height) return;
 
     floor.querySelector('.fieldGridSvg')?.remove();
@@ -43,8 +39,8 @@
 
     for (let col = 0; col <= field.GRID_COLS; col++) {
       const x = col * field.TILE_SIZE;
-      const start = project(x, 0, width, height);
-      const end = project(x, field.WORLD_SIZE, width, height);
+      const start = project(x, 0);
+      const end = project(x, field.WORLD_SIZE);
       svg.appendChild(createLine(
         start.x,
         start.y,
@@ -58,8 +54,8 @@
 
     for (let row = 0; row <= field.GRID_ROWS; row++) {
       const y = row * field.TILE_SIZE;
-      const start = project(0, y, width, height);
-      const end = project(field.WORLD_SIZE, y, width, height);
+      const start = project(0, y);
+      const end = project(field.WORLD_SIZE, y);
       svg.appendChild(createLine(
         start.x,
         start.y,

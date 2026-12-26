@@ -1,7 +1,7 @@
 (()=>{
-  const RUNTIME=window.BattleNetworkEnemy1Runtime,FIELD=window.BattleNetworkField,ENEMY=window.BattleNetworkEnemy,AI=window.BattleNetworkEnemyAI,battle=document.getElementById('battle'),scene=document.getElementById('scene');
-  if(!RUNTIME||!FIELD||!ENEMY||!AI||!battle||!scene)throw new Error('BattleNetworkEnemy1PatternTestUI: required dependency is missing.');
-  const PX=.72,PY=.36,SW=FIELD.WORLD_SIZE*PX*2,SH=FIELD.WORLD_SIZE*PY*2;
+  const RUNTIME=window.BattleNetworkEnemy1Runtime,FIELD=window.BattleNetworkField,VIEW=window.BattleNetworkFieldView,ENEMY=window.BattleNetworkEnemy,AI=window.BattleNetworkEnemyAI,battle=document.getElementById('battle'),scene=document.getElementById('scene');
+  if(!RUNTIME||!FIELD||!VIEW||!ENEMY||!AI||!battle||!scene)throw new Error('BattleNetworkEnemy1PatternTestUI: required dependency is missing.');
+  const PX=VIEW.PROJECTION_X,PY=VIEW.PROJECTION_Y,SW=VIEW.SCENE_WIDTH,SH=VIEW.SCENE_HEIGHT;
   const PERCEPTION_REFRESH_MS=120;
   let settingsOpen=false;
 
@@ -27,7 +27,7 @@
 
   function sec(ms){return `${(ms/1000).toFixed(2)}s`}
   function playerApi(){return window.BattleNetworkPlayer||null}
-  function project(x,y){return{x:(x-y)*PX+SW/2,y:(x+y)*PY}}
+  const project=VIEW.project;
   function refreshRadii(){const config=RUNTIME.getEnemyConfig();startRadius=FIELD.toWorldDistance(config.perceptionStartTiles);releaseRadius=FIELD.toWorldDistance(config.perceptionReleaseTiles)}
   function ringGeometry(radius){return{rx:Math.SQRT2*radius*PX,ry:Math.SQRT2*radius*PY}}
   function enemyVisualCenter(enemy){const p=project(enemy.x,enemy.y),v=enemy.visual||{};return{x:p.x+(Number(v.offsetX)||0),y:p.y-(Number(v.height)||0)/2+(Number(v.offsetY)||0)}}
