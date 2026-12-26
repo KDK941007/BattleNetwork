@@ -1,11 +1,13 @@
 (()=>{ // ネクシア16方向スプライト（動画生成方式）: 向きは22.5度刻み、走行フレームは移動距離に同期
 const player=document.getElementById('player');if(!player)return;
 const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=18;
+// 方向別速度係数（方向インデックス順、0=右・4=下・8=左・12=上）。真横は脚の振り幅が大きく速く見えるため遅くする
+const DIR_SPEED=[0.8,0.9,1,1,1,1,1,0.9,0.8,0.9,1,1,1,1,1,0.9];
 // テスト用: 表示サイズ倍率（判定・HitBoxには影響しない）。正式化時にUIごと外す
 const SIZE_KEY='bn-nexia-sprite-scale-v2';
 let scale=parseFloat(localStorage.getItem(SIZE_KEY));
 if(!(scale>=0.8&&scale<=2.0))scale=1.6;
-let lastPos=null,dist=0,lastKey='',curDir=null,lastMoving=null,lastDir=0,lastFrame=0;
+let lastPos=null,phase=0,lastKey='',curDir=null,lastMoving=null,lastDir=0,lastFrame=0;
 function applyScale(){
  player.style.width=(CELL_W*scale)+'px';
  player.style.height=(CELL_H*scale)+'px';
@@ -28,11 +30,13 @@ function tick(){requestAnimationFrame(tick);
  let moved=0;
  if(lastPos){const wx=pos.x-lastPos.x,wy=pos.y-lastPos.y;
   // フレーム進行は画面座標の移動距離基準（ワールド基準だと投影で方向により脚の速さがばらつく）
-  moved=Math.hypot((wx-wy)*.72,(wx+wy)*.36);dist+=moved}
+  moved=Math.hypot((wx-wy)*.72,(wx+wy)*.36)}
  lastPos={x:pos.x,y:pos.y};
  const moving=moved>0.01;
  const dir=dirIndex(face.x,face.y);
- const frame=moving?Math.floor(dist/STRIDE_PX)%FRAMES:0;
+ // 位相はフレーム単位で累積（方向別係数を掛けても方向切替時にフレームが跳ばない）
+ if(moving)phase+=moved*DIR_SPEED[dir]/STRIDE_PX;
+ const frame=moving?Math.floor(phase)%FRAMES:0;
  const key=(moving?'run':'idle')+':'+dir+':'+frame;
  if(key===lastKey)return;lastKey=key;
  lastMoving=moving;lastDir=dir;lastFrame=frame;
