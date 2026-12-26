@@ -49,3 +49,10 @@
 - 保留（動画生成上限リセット2026-12-29 16:59 JST後）: (1)南南東+67.5度を正面寄りの向きで再生成（現状は横向き寄りで東南東と区別しにくい、暫定0.95倍縮小中）。(2)右下+45度を両腕が振れる形で再生成（現状は奥側の腕が後ろに振り切ったまま固定、左下も反転で同状態）。(3)東北東・北北東の上半身ねじれ改善。
 - 保留: スプライトdata URI埋め込みのassets/character/分離（バイナリpush経路未確保、保存済みGitHubログインは拒否される）、DEVELOPMENT_STATUS.md/ASSET_MANAGEMENT.mdへの方針転換反映、fix/nexia-reference-fit-20261007ブランチの扱い、攻撃・ダッシュ・被弾・撃破ポーズ追加、待機ポーズと走行のサイズ・向き整合確認。
 - 素材生成・構築スクリプトと計測成果物は作業側 ~/workspace/goals/battlenetwork-3d/files/nexia-proof/（build_video16.py、video16_sources.json、legspeed_check/）。リポジトリ内には未収録。
+
+## 2026-12-26 深夜 敵①メットールの見た目組み込み（未push、SW v239）
+
+- ユーザー指定: 敵はメットール、チップ「メットガード1」イラスト（assets/chips/メットガード1.png、黄色ヘルメット型ロボット＋十字盾）のキャラが該当。
+- 素材: 参照イラストからマゼンタ単色背景で再生成しクロマキー切り抜き。セル512x433、左=通常（左向き）/右=左右反転の2セルシートを css/enemy-sprite.css へdata URI埋め込み（バイナリpush不可のため、正式化時にassets/へ分離）。生成元と切り抜きPNGは作業側 ~/workspace/goals/battlenetwork-3d/files/enemy-proof/。
+- 組込み: enemy-foundation.js の敵要素に mettaurSprite クラス付与、赤矩形プレースホルダ塗りを除去。画面上の移動方向で左右反転（mettaurFlip）。判定・HitBoxは未変更。表示サイズは visual 176x149px（ネクシア表示高約218pxより低く横広、スプライト縦横比512:433に一致）。麻痺時は画像を残して色味（filter）で表現するよう status-effects.css の敵麻痺上書きを background-color のみに変更。
+- 保留: 移動・攻撃・被弾モーション（動画生成上限リセット2026-12-29 16:59 JST後）、正式サイズの実機確認、assets分離。名称・外見オリジナル化の旧方針（GAME_DESIGN.md）とユーザー指定の関係は要確認。

@@ -80,6 +80,12 @@
   }
   function render(enemy){
     const p=project(enemy.x,enemy.y),v=enemy.visual;
+    if(enemy._spritePrevX!==undefined){
+      const screenDx=((enemy.x-enemy._spritePrevX)-(enemy.y-enemy._spritePrevY))*PX;
+      if(screenDx>0.5)enemy.el.classList.add('mettaurFlip');
+      else if(screenDx<-0.5)enemy.el.classList.remove('mettaurFlip');
+    }
+    enemy._spritePrevX=enemy.x;enemy._spritePrevY=enemy.y;
     enemy.el.style.width=v.width+'px';
     enemy.el.style.height=v.height+'px';
     enemy.el.style.transform=`translate(${p.x-v.width/2+v.offsetX}px,${p.y-v.height+v.offsetY}px)`;
@@ -238,8 +244,8 @@
     enemy.el.style.opacity='1';
     enemy.el.style.filter='';
     enemy.el.style.clipPath='';
-    enemy.el.style.borderColor='#ff5b67';
-    enemy.el.style.background='rgba(96,10,24,.88)';
+    enemy.el.style.borderColor='';
+    enemy.el.style.backgroundColor='';
   }
   function playDefeatFxFallback(enemy){
     const fx=enemy.defeatFx;if(!fx)return;
@@ -335,9 +341,9 @@
     const scene=document.getElementById('scene');
     if(!scene)throw new Error('BattleNetworkEnemy: scene is not available.');
     const el=document.createElement('div');
-    el.className='enemyPrototype';
+    el.className='enemyPrototype mettaurSprite';
     el.setAttribute('aria-label','テスト敵');
-    el.style.cssText='position:absolute;will-change:transform,opacity;border:3px solid #ff5b67;border-radius:18px;background:rgba(96,10,24,.88);box-shadow:0 0 0 3px rgba(255,255,255,.18) inset,0 0 20px rgba(255,70,90,.55);pointer-events:none;';
+    el.style.cssText='position:absolute;will-change:transform,opacity;pointer-events:none;';
     const hpEl=createHealthLabel(),defeatEl=createDefeatLabel(),hitFlashEl=createHitFlash();
     el.appendChild(hpEl);el.appendChild(hitFlashEl);
     const health=normalizeHealth(config.health);
