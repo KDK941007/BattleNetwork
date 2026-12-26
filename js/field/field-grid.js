@@ -80,8 +80,7 @@
   function syncRestorableHoleTimer(tile, previousTerrain, previousHoleKind) {
     if (!tile) return;
     const key = tileKey(tile.row, tile.col);
-    if (tile.currentTerrain !== TERRAIN.HOLE || tile.holeKind !== HOLE_KIND.RESTORABLE
-      || (tile.baseTerrain === TERRAIN.HOLE && tile.baseHoleKind === HOLE_KIND.RESTORABLE)) {
+    if (tile.currentTerrain !== TERRAIN.HOLE || tile.holeKind !== HOLE_KIND.RESTORABLE) {
       restorableHoleTimers.delete(key);
       return;
     }
@@ -145,7 +144,7 @@
     tile.currentTerrain = terrain;
     tile.holeKind = tile.baseHoleKind;
     tile.walkable = terrain !== TERRAIN.HOLE;
-    restorableHoleTimers.delete(tileKey(tile.row, tile.col));
+    syncRestorableHoleTimer(tile, previousTerrain, previousHoleKind);
     emitTerrainChange(tile, previousTerrain, previousHoleKind);
     return tile;
   }
