@@ -26,7 +26,9 @@ function tick(){requestAnimationFrame(tick);
  const api=window.BattleNetworkPlayer;if(!api||!api.getPosition||!api.getFacing)return;
  const pos=api.getPosition(),face=api.getFacing();
  let moved=0;
- if(lastPos){moved=Math.hypot(pos.x-lastPos.x,pos.y-lastPos.y);dist+=moved}
+ if(lastPos){const wx=pos.x-lastPos.x,wy=pos.y-lastPos.y;
+  // フレーム進行は画面座標の移動距離基準（ワールド基準だと投影で方向により脚の速さがばらつく）
+  moved=Math.hypot((wx-wy)*.72,(wx+wy)*.36);dist+=moved}
  lastPos={x:pos.x,y:pos.y};
  const moving=moved>0.01;
  const dir=dirIndex(face.x,face.y);
