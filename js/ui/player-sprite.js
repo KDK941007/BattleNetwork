@@ -12,7 +12,7 @@ if(!(scale>=0.8&&scale<=2.0))scale=1.6;
 // テスト用: 走行アニメーション速度倍率（方向別係数の相対関係は維持）。正式化時にUIごと外す
 const SPEED_KEY='bn-nexia-run-speed';
 let speedScale=parseFloat(localStorage.getItem(SPEED_KEY));
-if(!(speedScale>=0.5&&speedScale<=2.0))speedScale=1.0;
+if(!(speedScale>=0.5&&speedScale<=4.0))speedScale=1.0;
 let lastPos=null,phase=0,lastKey='',curDir=null,lastMoving=null,lastDir=0,lastFrame=0;
 function applyScale(){
  player.style.width=(CELL_W*scale)+'px';
@@ -76,7 +76,7 @@ ui.append(
   localStorage.setItem(SIZE_KEY,String(scale));
   applyScale();
  }),
- sliderRow('速さ',0.5,2.0,speedScale,v=>{
+ sliderRow('速さ',0.5,4.0,speedScale,v=>{
   speedScale=v;
   localStorage.setItem(SPEED_KEY,String(speedScale));
  })
