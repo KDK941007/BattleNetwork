@@ -172,3 +172,8 @@
 
 - ユーザー指示により、ネクシアのテスト用サイズ・速さスライダーUIを削除。表示サイズ1.6倍・走行速度3倍を定数として固定し、localStorage（bn-nexia-sprite-scale-v2 / bn-nexia-run-speed-v2）の読み書きも削除。
 - ステータス連動（moveSpeed/300）と方向別係数DIR_SPEEDは維持。
+
+## 2026-12-27 ソード系イラストを改修前へ復帰（SW v253）
+
+- ユーザー指摘「ソード系のイラストも改修前が良かったかも」により、ソード描画を攻撃エフェクト改修前（bd1effd以前）のCanvasグラデーション（単層fill＋shadowBlur10）へ戻した。bd1effdの発光3層化とcc739c7の生成素材（--fx-slash）焼き込みは撤去し、--fx-slash data URIと.slash上書きも削除（フォールバックはstyle.cssの円弧borderに戻る）。
+- ソードの高さは胸130px（VISUAL_LIFT -130）を維持。判定・Rangeは未変更。
