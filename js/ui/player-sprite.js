@@ -9,6 +9,10 @@ const DIR_SPEED=[0.36,0.59,0.86,1.08,1.5,1.04,0.85,0.58,0.36,0.57,0.69,1.11,0.9,
 const SIZE_KEY='bn-nexia-sprite-scale-v2';
 let scale=parseFloat(localStorage.getItem(SIZE_KEY));
 if(!(scale>=0.8&&scale<=2.0))scale=1.6;
+// テスト用: 走行アニメーション速度倍率（方向別係数の相対関係は維持）。正式化時にUIごと外す
+const SPEED_KEY='bn-nexia-run-speed';
+let speedScale=parseFloat(localStorage.getItem(SPEED_KEY));
+if(!(speedScale>=0.5&&speedScale<=2.0))speedScale=1.0;
 let lastPos=null,phase=0,lastKey='',curDir=null,lastMoving=null,lastDir=0,lastFrame=0;
 function applyScale(){
  player.style.width=(CELL_W*scale)+'px';
@@ -37,7 +41,7 @@ function tick(){requestAnimationFrame(tick);
  const moving=moved>0.01;
  const dir=dirIndex(face.x,face.y);
  // 位相はフレーム単位で累積（方向別係数を掛けても方向切替時にフレームが跳ばない）
- if(moving)phase+=moved*DIR_SPEED[dir]/STRIDE_PX;
+ if(moving)phase+=moved*DIR_SPEED[dir]*speedScale/STRIDE_PX;
  const frame=moving?Math.floor(phase)%FRAMES:0;
  const key=(moving?'run':'idle')+':'+dir+':'+frame;
  if(key===lastKey)return;lastKey=key;
@@ -46,24 +50,39 @@ function tick(){requestAnimationFrame(tick);
  player.classList.toggle('nexiaRunning',moving);
  applyScale();
 }
-// テスト用サイズスライダーUI（正式化時にこのブロックごと削除）
+// テスト用サイズ・速さスライダーUI（正式化時にこのブロックごと削除）
 const ui=document.createElement('div');
-ui.style.cssText='position:fixed;left:8px;top:96px;z-index:9999;display:flex;align-items:center;gap:6px;'
+ui.style.cssText='position:fixed;left:8px;top:96px;z-index:9999;display:flex;flex-direction:column;gap:4px;'
  +'background:rgba(0,20,30,.55);color:#cfefff;font:12px sans-serif;padding:4px 8px;border-radius:8px;touch-action:none';
-const label=document.createElement('span');label.textContent='サイズ';
-const slider=document.createElement('input');
-slider.type='range';slider.min='0.8';slider.max='2.0';slider.step='0.05';slider.value=String(scale);
-slider.style.width='110px';
-const value=document.createElement('span');value.textContent=scale.toFixed(2)+'x';
-slider.addEventListener('input',()=>{
- scale=parseFloat(slider.value);
- value.textContent=scale.toFixed(2)+'x';
- localStorage.setItem(SIZE_KEY,String(scale));
- applyScale();
-});
+function sliderRow(text,min,max,initial,onInput){
+ const row=document.createElement('div');
+ row.style.cssText='display:flex;align-items:center;gap:6px';
+ const label=document.createElement('span');label.textContent=text;
+ const slider=document.createElement('input');
+ slider.type='range';slider.min=String(min);slider.max=String(max);slider.step='0.05';slider.value=String(initial);
+ slider.style.width='110px';
+ const value=document.createElement('span');value.textContent=initial.toFixed(2)+'x';
+ slider.addEventListener('input',()=>{
+  const v=parseFloat(slider.value);
+  value.textContent=v.toFixed(2)+'x';
+  onInput(v);
+ });
+ row.append(label,slider,value);
+ return row;
+}
+ui.append(
+ sliderRow('サイズ',0.8,2.0,scale,v=>{
+  scale=v;
+  localStorage.setItem(SIZE_KEY,String(scale));
+  applyScale();
+ }),
+ sliderRow('速さ',0.5,2.0,speedScale,v=>{
+  speedScale=v;
+  localStorage.setItem(SPEED_KEY,String(speedScale));
+ })
+);
 ['touchstart','touchmove','touchend','mousedown','mousemove','mouseup','pointerdown','pointermove','pointerup']
  .forEach(t=>ui.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
-ui.append(label,slider,value);
 document.body.appendChild(ui);
 applyScale();
 requestAnimationFrame(tick);
