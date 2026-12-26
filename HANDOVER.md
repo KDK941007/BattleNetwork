@@ -291,3 +291,9 @@
 - 共通CSS css/field-grid.css の .floor,.homeFloor data URIを差し替え、バトルと通常フィールド両方に反映。判定・地形処理は未変更。
 - 生成元・構築スクリプト: ~/workspace/goals/battlenetwork-3d/files/field-proof/（build_normal_tile_blue.py、tile_normal_check.png）。リポジトリ未収録。
 - index.html field-grid.css v41、SWキャッシュv263。未push（親エージェントがpush）。実機確認待ち。
+
+## 2026-12-27 マス色分けとバトル候補提示
+
+- ユーザー指示: 通常フィールドは青パネルをもうちょっと淡い色に、バトル側ノーマルマスは別のもの（候補提示）。
+- 通常フィールド: 青パネル素材を淡色化（彩度0.55倍＋白へ45%ブレンド）した版を css/field-grid.css の .homeFloor 上書きとして分離適用（SW v264）。バトル .floor は候補決定まで現行青パネル維持。
+- バトル候補4案を生成し敷き詰め確認画像を提示（未組み込み、ユーザー選択待ち）: 1濃紺ハードパネル / 2金属グレーブルー / 3発光ライン電脳 / 4チェッカー青。素材は field-proof/candidates/（リポジトリ未収録）。
