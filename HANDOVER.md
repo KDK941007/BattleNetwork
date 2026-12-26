@@ -112,3 +112,11 @@
 - 組込み: buster-projectile-layer.js の弾configを素材参照へ（表示サイズ拡大、rotateで進行方向へ）。enemy-attack-layer.js の敵弾も素材化し、前回位置との差分で回転。sword-effect-direct.js は --fx-slash を事前描画Canvasへ焼き込み（未読込時はグラデーションへフォールバック）。爆発・回復・チャージオーブ・scene側弾（cannon等）はCSSで素材化。projectile-shadow-renderer.js の性能用単色上書きと recovery-effect.js の回復粒子は、attack-effects.css 側の !important／詳細度で上書き。
 - 性能規約遵守: 発光は素材に焼き込み、box-shadow/filterは弾から除去。アニメーションはtransform/opacityのみ。判定・HitBox・弾速は未変更。
 - 保留: 実機での見え方確認（サイズ感・向き・斬撃の伸縮）。攻撃モーションは動画生成上限リセット2026-12-29 16:59 JST後。命中火花等の追加は未実施。
+
+## 2026-12-27 攻撃エフェクト3件修正（SW v244、未push）
+
+- ユーザー指摘3件への対応。前節の生成素材版は push済み cc739c7。
+- 回復: 生成素材の緑十字は不評で、グラデーション版（bd1effd）の表現へ復帰。実表示は recovery-effect.js の緑粒子（healPulse は同JSが非表示）のため、attack-effects.css の粒子素材上書きを除去し healPulse のグラデーション＋十字を復元。--fx-heal は削除。
+- ロックバスター: 通常・チャージをアニメのロックバスター風に再生成（通常=白い芯＋黄橙のレモン型エネルギー弾に尾、チャージ=白熱中心＋黄橙の発光球に放電オーラ）。黒背景生成→輝度透過→ --fx-bolt-normal / --fx-charged を差し替え。表示は通常56x45px、チャージ88x58px。生成元・切り分け・確認画像は作業側 attack-proof/（fx/buster_*_anime.*、buster_anime_check.png）。
+- 発射高さ: 弾中心が地面から約24〜32px（足元）だった原因は、表示オフセットが旧矩形キャラ時代の値（LEGACY_TRANSLATE_Y=34、FLOOR_CLEARANCE=20）のままだったこと。ネクシア表示高約218px（136x1.6）の胸（上から約40%）=地面から約130pxへ表示のみ調整（buster-projectile-layer.js CHEST_HEIGHT_PX=130、scene側弾はCSSマージン、キャノンは projectile-shadow-renderer.js の寸法configを実寸60x30へ修正しFLOOR_CLEARANCE=115）。敵弾・予告線は敵の体（表示149px、中心は地面から約103px）に合わせ地面から約95pxへ。影は地面のまま維持。判定・HitBox・弾速は未変更。
+- 保留: 実機での見え方確認（バスターの質感・胸の高さの適否）。チャージ中の矢印先端オーブは方向矢印（足元）側のまま。攻撃モーションは動画生成上限リセット2026-12-29 16:59 JST後。

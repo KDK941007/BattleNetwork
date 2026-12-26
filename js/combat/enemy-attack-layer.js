@@ -55,7 +55,7 @@
     const a=project(origin.x,origin.y),b=project(end.x,end.y);
     const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
     el.style.width=`${length}px`;
-    el.style.transform=`translate3d(${a.x}px,${a.y-24}px,0) rotate(${angle}deg)`;
+    el.style.transform=`translate3d(${a.x}px,${a.y-98}px,0) rotate(${angle}deg)`;
     el.style.opacity='1';
   }
   function hideTelegraph(el){if(el)el.style.opacity='0'}
@@ -79,7 +79,7 @@
     const dx=p.x-state.x,dy=p.y-state.y;
     if(Math.hypot(dx,dy)>0.5)state.angle=Math.atan2(dy,dx)*180/Math.PI;
     state.x=p.x;state.y=p.y;
-    el.style.transform=`translate3d(${p.x-23}px,${p.y-39}px,0) rotate(${state.angle}deg)`;
+    el.style.transform=`translate3d(${p.x-23}px,${p.y-110}px,0) rotate(${state.angle}deg)`;
   }
   function hideProjectile(el){if(el)el.style.opacity='0'}
   function createAreaMarker(){

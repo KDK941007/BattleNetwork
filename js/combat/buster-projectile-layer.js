@@ -20,15 +20,16 @@
   // box-shadow/filter は全種なし（性能規約）。判定・弾速は未変更。
   const sprite=varName=>`var(${varName}) center/contain no-repeat`;
   const config=Object.freeze({
-    normal:Object.freeze({width:48,height:24,border:'0',background:sprite('--fx-bolt-normal')}),
-    charged:Object.freeze({width:76,height:68,border:'0',background:sprite('--fx-charged')}),
+    normal:Object.freeze({width:56,height:45,border:'0',background:sprite('--fx-bolt-normal')}),
+    charged:Object.freeze({width:88,height:58,border:'0',background:sprite('--fx-charged')}),
     vulcan:Object.freeze({width:48,height:24,border:'0',background:sprite('--fx-bolt-vulcan')}),
     darkVulcan:Object.freeze({width:52,height:30,border:'0',background:sprite('--fx-bolt-dark')}),
     spread:Object.freeze({width:56,height:38,border:'0',background:sprite('--fx-bolt-spread')})
   });
   const LEGACY_TRANSLATE_X=9;
   const LEGACY_TRANSLATE_Y=34;
-  const FLOOR_CLEARANCE=20;
+  // 発射高さ: ネクシア表示高約218px（136x1.6）の胸（上から約40%）= 地面から約130px。表示のみ、判定は未変更。
+  const CHEST_HEIGHT_PX=130;
   const DARK_VULCAN_ID=window.BattleNetworkDarkVulcanMaster?.CHIP_ID||'CHIP_DARK_VULCAN';
   const DARK_VULCAN_SHOTS=24;
   const vulcanPool=[];
@@ -79,7 +80,7 @@
     el.dataset.projectileKind=kind;
     el.style.cssText=`position:absolute;width:${cfg.width}px;height:${cfg.height}px;border-radius:0;background:${cfg.background};border:${cfg.border};pointer-events:none;transform-origin:center;will-change:transform,opacity;contain:layout paint style;box-shadow:${cfg.boxShadow||'none'};filter:none;opacity:0;`;
     el.style.marginLeft=`${LEGACY_TRANSLATE_X-cfg.width/2}px`;
-    el.style.marginTop=`${LEGACY_TRANSLATE_Y-cfg.height-FLOOR_CLEARANCE}px`;
+    el.style.marginTop=`${LEGACY_TRANSLATE_Y-cfg.height/2-CHEST_HEIGHT_PX}px`;
     return el;
   }
 

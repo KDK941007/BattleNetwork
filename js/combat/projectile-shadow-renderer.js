@@ -6,9 +6,10 @@
   const tracked=new Map();
   const LEGACY_TRANSLATE_X=9;
   const LEGACY_TRANSLATE_Y=34;
-  const FLOOR_CLEARANCE=20;
+  // 発射高さはネクシアの胸（地面から約130px）。影は地面のまま（update の floorY 基準）。
+  const FLOOR_CLEARANCE=115;
   const bulletConfig={
-    cannon:{bulletWidth:132,bulletHeight:66,shadowWidth:114,shadowHeight:39,opacity:.48},
+    cannon:{bulletWidth:60,bulletHeight:30,shadowWidth:114,shadowHeight:39,opacity:.48},
     normal:{bulletWidth:30,bulletHeight:15,shadowWidth:28,shadowHeight:10,opacity:.4},
     charged:{bulletWidth:52,bulletHeight:26,shadowWidth:50,shadowHeight:16,opacity:.5}
   };
