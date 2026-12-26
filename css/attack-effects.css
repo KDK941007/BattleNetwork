@@ -17,8 +17,8 @@
    projectile-shadow-renderer.js の性能用スタイル（単色＋!important）を上書きするため !important を使う。 */
 .bullet{overflow:visible;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;border:0!important;box-shadow:none!important}
 .bullet::before{content:none}
-.bullet.normal{width:52px;height:26px;margin-left:-17px;margin-top:-109px;border-radius:50%;background-image:radial-gradient(ellipse 30% 46% at 80% 50%,#fff 0 22%,#eafcff 48%,transparent 72%),radial-gradient(ellipse 42% 62% at 70% 50%,#eafcff 0 26%,#8fe9ff 58%,transparent 82%),radial-gradient(ellipse 58% 86% at 60% 50%,#8fe9ff 0 30%,#2fb9ff 62%,rgba(16,110,255,.85) 88%,transparent 100%),radial-gradient(ellipse 54% 15% at 32% 50%,rgba(16,110,255,.85) 0 30%,transparent 72%),radial-gradient(ellipse 44% 8% at 30% 34%,#2fb9ff 0 24%,transparent 70%),radial-gradient(ellipse 44% 8% at 30% 66%,#2fb9ff 0 24%,transparent 70%)!important;box-shadow:0 0 10px rgba(70,205,255,.65),0 0 22px rgba(30,140,255,.35)!important}
-.bullet.charged{width:84px;height:44px;margin-left:-33px;margin-top:-118px;border-radius:50%;background-image:radial-gradient(ellipse 30% 46% at 80% 50%,#fff 0 22%,#fff6e0 48%,transparent 72%),radial-gradient(ellipse 42% 62% at 70% 50%,#fff6e0 0 26%,#ffd166 58%,transparent 82%),radial-gradient(ellipse 58% 86% at 60% 50%,#ffd166 0 30%,#ff7a3c 62%,rgba(225,25,25,.9) 88%,transparent 100%),radial-gradient(ellipse 54% 15% at 32% 50%,rgba(225,25,25,.9) 0 30%,transparent 72%),radial-gradient(ellipse 44% 8% at 30% 34%,#ff7a3c 0 24%,transparent 70%),radial-gradient(ellipse 44% 8% at 30% 66%,#ff7a3c 0 24%,transparent 70%)!important;box-shadow:0 0 16px rgba(255,110,50,.75),0 0 34px rgba(255,45,35,.4)!important}
+.bullet.normal{width:52px;height:26px;margin-left:-17px;margin-top:-109px;background-image:var(--fx-buster-normal,radial-gradient(ellipse 42% 62% at 70% 50%,#eafcff 0 26%,#8fe9ff 58%,transparent 82%),radial-gradient(ellipse 58% 86% at 60% 50%,#8fe9ff 0 30%,#2fb9ff 62%,transparent 100%))!important}
+.bullet.charged{width:84px;height:44px;margin-left:-33px;margin-top:-118px;background-image:var(--fx-buster-charged,radial-gradient(ellipse 42% 62% at 70% 50%,#fff6e0 0 26%,#ffd166 58%,transparent 82%),radial-gradient(ellipse 58% 86% at 60% 50%,#ffd166 0 30%,#ff7a3c 62%,transparent 100%))!important}
 .bullet.vulcan{width:48px;height:24px;margin-left:-15px;margin-top:-108px;background-image:var(--fx-bolt-vulcan)!important}
 .bullet.cannon{width:60px;height:30px;margin-left:-21px;margin-top:-111px;background-image:var(--fx-bolt-cannon)!important}
 
@@ -50,19 +50,13 @@
   pointer-events:none;will-change:transform,opacity;z-index:7;
 }
 #chargeOrb .chargeOrbCore{
-  position:absolute;inset:14%;border-radius:50%;
-  background:
-    radial-gradient(circle at 42% 38%,#fff 0 16%,#dffaff 30%,transparent 52%),
-    radial-gradient(circle at 50% 50%,#bdf3ff 0 30%,#45d9ff 58%,rgba(20,140,255,.35) 80%,transparent 100%);
-  box-shadow:0 0 16px rgba(60,200,255,.85),0 0 34px rgba(30,140,255,.4);
+  position:absolute;inset:0;border-radius:50%;
+  background:var(--fx-charge-blue,radial-gradient(circle at 50% 50%,#bdf3ff 0 30%,#45d9ff 58%,transparent 100%)) center/contain no-repeat;
   animation:chargeOrbPulse .34s ease-in-out infinite alternate;
 }
 #chargeOrb.ready .chargeOrbCore{
-  inset:4%;
-  background:
-    radial-gradient(circle at 42% 38%,#fff 0 15%,#fff0d6 29%,transparent 50%),
-    radial-gradient(circle at 50% 50%,#ffe3c2 0 28%,#ff7a4d 56%,#ff2e2e 78%,rgba(255,40,40,.18) 100%);
-  box-shadow:0 0 20px rgba(255,70,50,.9),0 0 44px rgba(255,45,35,.45);
+  inset:-8%;
+  background:var(--fx-charge-orange,radial-gradient(circle at 50% 50%,#ffe3c2 0 28%,#ff7a4d 56%,transparent 100%)) center/contain no-repeat;
   animation-duration:.2s;
 }
 #chargeOrb.ready .chargeOrbCore::after{ /* 完了時の放電リング */

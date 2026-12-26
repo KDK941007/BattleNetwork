@@ -148,3 +148,11 @@
 - チャージオーブ: 矢印疑似要素は矢印の回転に引きずられ足元位置だったため廃止（CSSで非表示化）。buster-projectile-layer.js が #chargeOrb 要素を生成し、矢印のtransform（translate/rotate）とcharging/readyクラスを読んで、胸の高さ（地面から130px）＋向き方向へ46px寄せた位置へ毎フレーム配置。チャージ中=青系・完了=橙赤系＋放電リング、脈動アニメーション付き。判定は未変更。
 - index.html attack-effects.css v6 / buster-projectile-layer.js v89、SWキャッシュv248。
 - 保留: 実機での見え方確認（サイズ感・脈動・オーブ位置）。攻撃モーションは動画生成上限リセット2026-12-29 16:59 JST後。
+
+## 2026-12-27 バスターCanvas焼き込みで品質向上（SW v249、未push）
+
+- ユーザー指示「バスターのクオリティをもっと上げてほしい」。グラデーション方向性は維持（生成素材版・アニメ風版は不合格）。
+- 分析: CSS楕円グラデーション6層は芯・尾・輪郭がぼやけ、粒子・流線・レンズ面の質感がなかった。
+- 対応: js/combat/buster-projectile-layer.js が起動時に事前描画Canvasで4倍解像度素材を生成しCSS変数（--fx-buster-normal/--fx-buster-charged/--fx-charge-blue/--fx-charge-orange）へdata URL設定。通常208x104、チャージ336x176、オーブ256x256。多重発光・尾の流線と粒子・涙型本体のレンズ陰影・リムライト・スペキュラ、チャージは渦の弧と放電を追加。実行時は背景画像表示のみ（filter/box-shadow除去、脈動・放電リングの疑似要素は維持）。Canvas不可時はCSSグラデーションへフォールバック。
+- scene側 .bullet.normal/.charged とチャージオーブも同素材へ統一。発射高さ胸130px・判定・弾速は未変更。
+- 検証: JS構文OK、ローカルHTTP 200。実機確認未実施。比較画像（模式図）: 作業側 attack-proof/buster_canvas_compare.png。
