@@ -1,7 +1,24 @@
 (()=>{ // ネクシア16方向スプライト（動画生成方式）: 向きは22.5度刻み、走行フレームは移動距離に同期
 const player=document.getElementById('player');if(!player)return;
 const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=18;
-let lastPos=null,dist=0,lastKey='',curDir=null;
+// テスト用: 表示サイズ倍率（判定・HitBoxには影響しない）。正式化時にUIごと外す
+const SIZE_KEY='bn-nexia-sprite-scale';
+let scale=parseFloat(localStorage.getItem(SIZE_KEY));
+if(!(scale>=0.8&&scale<=2.0))scale=1.3;
+let lastPos=null,dist=0,lastKey='',curDir=null,lastMoving=null,lastDir=0,lastFrame=0;
+function applyScale(){
+ player.style.width=(CELL_W*scale)+'px';
+ player.style.height=(CELL_H*scale)+'px';
+ // game.jsのtranslateは108×136前提（足元中央アンカー）なのでmarginで補正
+ player.style.marginLeft=(-(CELL_W*scale-CELL_W)/2)+'px';
+ player.style.marginTop=(-(CELL_H*scale-CELL_H))+'px';
+ player.style.backgroundSize=lastMoving
+  ?(CELL_W*FRAMES*scale)+'px '+(CELL_H*DIRS*scale)+'px'
+  :(CELL_W*DIRS*scale)+'px '+(CELL_H*scale)+'px';
+ player.style.backgroundPosition=lastMoving
+  ?`${-lastFrame*CELL_W*scale}px ${-lastDir*CELL_H*scale}px`
+  :`${-lastDir*CELL_W*scale}px 0px`;
+}
 function dirIndex(dx,dy){const a=Math.atan2((dx+dy)*.36,(dx-dy)*.72)*180/Math.PI;
  if(curDir!==null){let d=a-curDir*22.5;d=((d%360)+540)%360-180;if(Math.abs(d)<=16)return curDir}
  curDir=((Math.round(a/22.5)%DIRS)+DIRS)%DIRS;return curDir}
@@ -16,9 +33,30 @@ function tick(){requestAnimationFrame(tick);
  const frame=moving?Math.floor(dist/STRIDE_PX)%FRAMES:0;
  const key=(moving?'run':'idle')+':'+dir+':'+frame;
  if(key===lastKey)return;lastKey=key;
+ lastMoving=moving;lastDir=dir;lastFrame=frame;
  player.classList.add('nexiaSprite');
  player.classList.toggle('nexiaRunning',moving);
- player.style.backgroundPosition=moving?`${-frame*CELL_W}px ${-dir*CELL_H}px`:`${-dir*CELL_W}px 0px`;
+ applyScale();
 }
+// テスト用サイズスライダーUI（正式化時にこのブロックごと削除）
+const ui=document.createElement('div');
+ui.style.cssText='position:fixed;left:8px;top:96px;z-index:9999;display:flex;align-items:center;gap:6px;'
+ +'background:rgba(0,20,30,.55);color:#cfefff;font:12px sans-serif;padding:4px 8px;border-radius:8px;touch-action:none';
+const label=document.createElement('span');label.textContent='サイズ';
+const slider=document.createElement('input');
+slider.type='range';slider.min='0.8';slider.max='2.0';slider.step='0.05';slider.value=String(scale);
+slider.style.width='110px';
+const value=document.createElement('span');value.textContent=scale.toFixed(2)+'x';
+slider.addEventListener('input',()=>{
+ scale=parseFloat(slider.value);
+ value.textContent=scale.toFixed(2)+'x';
+ localStorage.setItem(SIZE_KEY,String(scale));
+ applyScale();
+});
+['touchstart','touchmove','touchend','mousedown','mousemove','mouseup','pointerdown','pointermove','pointerup']
+ .forEach(t=>ui.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+ui.append(label,slider,value);
+document.body.appendChild(ui);
+applyScale();
 requestAnimationFrame(tick);
 })();
