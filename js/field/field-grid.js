@@ -11,7 +11,9 @@
     HOLE: 'HOLE',
     CRACKED: 'CRACKED',
     ICE: 'ICE',
-    GRASS: 'GRASS'
+    GRASS: 'GRASS',
+    WATER: 'WATER',
+    SAND: 'SAND'
   });
   const HOLE_KIND = Object.freeze({
     PERMANENT: 'PERMANENT',
@@ -37,6 +39,7 @@
       row,
       col,
       baseTerrain: TERRAIN.NORMAL,
+      baseHoleKind: null,
       currentTerrain: TERRAIN.NORMAL,
       holeKind: null,
       walkable: true
@@ -67,7 +70,7 @@
 
   function resolveHoleKind(tile, terrain) {
     if (!tile || terrain !== TERRAIN.HOLE) return null;
-    return tile.baseTerrain === TERRAIN.HOLE ? HOLE_KIND.PERMANENT : HOLE_KIND.RESTORABLE;
+    return tile.baseTerrain === TERRAIN.HOLE ? (tile.baseHoleKind || HOLE_KIND.PERMANENT) : HOLE_KIND.RESTORABLE;
   }
 
   function tileKey(row, col) {
@@ -77,7 +80,8 @@
   function syncRestorableHoleTimer(tile, previousTerrain, previousHoleKind) {
     if (!tile) return;
     const key = tileKey(tile.row, tile.col);
-    if (tile.currentTerrain !== TERRAIN.HOLE || tile.holeKind !== HOLE_KIND.RESTORABLE) {
+    if (tile.currentTerrain !== TERRAIN.HOLE || tile.holeKind !== HOLE_KIND.RESTORABLE
+      || (tile.baseTerrain === TERRAIN.HOLE && tile.baseHoleKind === HOLE_KIND.RESTORABLE)) {
       restorableHoleTimers.delete(key);
       return;
     }
@@ -129,14 +133,17 @@
     return tile;
   }
 
-  function setBaseTerrain(row, col, terrain) {
+  function setBaseTerrain(row, col, terrain, options = {}) {
     const tile = getTile(row, col);
     if (!tile || !terrainValues.has(terrain)) return null;
     const previousTerrain = tile.currentTerrain;
     const previousHoleKind = tile.holeKind;
     tile.baseTerrain = terrain;
+    tile.baseHoleKind = terrain === TERRAIN.HOLE
+      ? (options.holeKind === HOLE_KIND.RESTORABLE ? HOLE_KIND.RESTORABLE : HOLE_KIND.PERMANENT)
+      : null;
     tile.currentTerrain = terrain;
-    tile.holeKind = terrain === TERRAIN.HOLE ? HOLE_KIND.PERMANENT : null;
+    tile.holeKind = tile.baseHoleKind;
     tile.walkable = terrain !== TERRAIN.HOLE;
     restorableHoleTimers.delete(tileKey(tile.row, tile.col));
     emitTerrainChange(tile, previousTerrain, previousHoleKind);

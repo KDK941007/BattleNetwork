@@ -364,3 +364,68 @@
 - 穴の見分け方: 復活しない＝パネル自体が無く全面虚空／復活する＝パネルが残って中央だけ破損。
 - 成果物（リポジトリ未収録）: ~/workspace/goals/battlenetwork-3d/files/field-proof/build_special_tiles_sample.py、tile_special_samples.png（一覧）、tile_special_<種別>_diamond.png。
 - ゲームへは未組み込み。ユーザー確認後に組み込み判断。水・砂は次回作成。
+
+## 2026-12-27 特殊マスサンプルv2（生成テクスチャ版、未組み込み）
+
+- ユーザー指摘「クオリティが低すぎる」で手続き描画のみのv1は不合格。
+- 内面を media.image_gen 生成テクスチャ（2x2シート2枚: 毒/マグマ/氷/草、穴・復活しない/穴・復活する/ひび割れ/未使用）に差し替え、通常マスv5の青淵パネル（溝・ベベル・四隅タブ）は土台として維持。毒・氷には光沢帯、上辺落ち影・下辺ハイライトで立体感を付与。
+- 成果物（リポジトリ未収録）: ~/workspace/goals/battlenetwork-3d/files/field-proof/tile_special_samples_v2.png、tile_special_v2_<種別>_diamond.png、build_special_tiles_sample_v2.py、生成シート special-v2/。
+- サンプル提示のみで未組み込み。水・砂は次回。
+
+## 2026-12-27 特殊マスサンプルv3（立体感強化）
+
+- ユーザー指摘「毒、マグマ、草は平面すぎる。ひび割れはもっとひび割れてほしい」に対応し、4種を改修。穴2種・氷はv2維持、青淵パネル土台も維持。サンプル提示のみ、未組み込み・未push。
+- 新規生成テクスチャ（2x2シート、field-proof/special-v3/）: 毒=盛り上がったドーム状泡＋光沢と影、マグマ=厚い岩盤プレート＋深い亀裂の溶岩、草=立ち上がる草束の重なりと陰影、ひび割れ=深く広い亀裂＋傾いた破片と瓦礫。合成時にコントラスト・シャープネスも強化。
+- 成果物: field-proof/tile_special_samples_v3.png（一覧）、tile_special_v3_<種別>_diamond.png、build_special_tiles_sample_v3.py（リポジトリ未収録）。
+- 水・砂マスは次回。
+
+## 2026-12-27 特殊マスサンプルv4（アニメ調の立体感）
+
+- ユーザー指摘「リアルにしろとは言ってない。立体感を出してほしい。全然まだ平面。ひび割れも復活あり穴とテイストが違う」に対応し、毒・マグマ・草・ひび割れを生成テクスチャからアニメ調手続き描画へ再構築。穴2種・氷はv2維持、青淵パネル土台も維持。サンプル提示のみ、未組み込み・未push。
+- 毒=盛り上がった液体ドーム＋大きな泡（球体の陰影とハイライト）＋手前へ垂れる滴。マグマ=厚みのある岩盤ブロック（上面・側面・影）＋発光亀裂。草=立ち上がる草束のシルエットを前後2列に重ね、影とクローバーで奥行き。
+- ひび割れ=復活あり穴と同じラベンダーグレーパネル＋ジャギーな割れ・白い縁取りに統一し、中央の沈み込み（黒い穴にはしない）＋浮き上がった破片で「穴になる前段階」として表現。
+- 成果物: field-proof/tile_special_samples_v4.png（一覧）、tile_special_v4_<種別>_diamond.png、build_special_tiles_sample_v4.py（リポジトリ未収録）。水・砂は次回。
+
+## 2026-12-27 特殊マスサンプルv5
+
+- ユーザー指摘「落書きみたい」でv4手続き描画は不合格。毒・マグマ・草・ひび割れをアニメ調セルシェーディングの生成テクスチャ（2x2シート、special-v5/）へ差し替え、青淵パネル土台へ合成。穴2種・氷はv2維持。
+- 一覧: field-proof/tile_special_samples_v5.png、構築 build_special_tiles_sample_v5.py。未組み込み・未push。水・砂は次回。
+
+## 2026-12-27 特殊マスサンプルv6（復活あり穴をひび割れと統一）
+
+- ユーザー判定: v5は「OK、良い感じ」。ただし「ひび割れと復活あり穴のテイストが異なっている。ひび割れ側を正とする」。
+- ひび割れv5（アニメ調セルシェーディングのラベンダーグレー破片）を画風参照に、復活あり穴を「ひび割れが進行して中央に穴が開いた段階」として生成し直し、青淵パネル土台へ合成。他のマスはv5維持。
+- 一覧: field-proof/tile_special_samples_v6.png、個別 tile_special_v6_<種別>_diamond.png、構築 build_special_tiles_sample_v6.py、生成素材 special-v6/（リポジトリ未収録）。未組み込み・未push。水・砂は次回。
+
+## 2026-12-27 特殊マスサンプルv7（復活あり穴の穴を拡大）
+
+- ユーザー指示「穴マスもっと穴広げてよいよ」に対応。ひび割れ側テイスト（アニメ調セルシェーディング、ラベンダーグレー破片）は維持し、復活あり穴の中央の穴を約2倍の面積へ拡大。周囲の破片は全周に残し、復活しない穴（全面虚空）とは見分けがつく範囲に留めた。
+- 青淵パネル土台へ合成。他のマスはv6維持。一覧: field-proof/tile_special_samples_v7.png、個別 tile_special_v7_<種別>_diamond.png、構築 build_special_tiles_sample_v7.py、生成素材 special-v7/（リポジトリ未収録）。未組み込み・未push。水・砂は次回。
+
+## 2026-12-27 特殊マスサンプルv8（復活あり穴の穴をさらに拡大）
+
+- ユーザー指示「まだ広げよう」に対応。ひび割れ側テイスト（アニメ調セルシェーディング、ラベンダーグレー破片）は維持し、復活あり穴の穴を内面の大半（約75〜80%）を占めるまで拡大。周囲に破片の縁が少し残り、復活しない穴（全面虚空）とは破片の縁で見分けがつく。
+- 青淵パネル土台へ合成。他のマスはv7維持。一覧: field-proof/tile_special_samples_v8.png、個別 tile_special_v8_<種別>_diamond.png、構築 build_special_tiles_sample_v8.py、生成素材 special-v8/（リポジトリ未収録）。未組み込み・未push。水・砂は次回。
+
+## 2026-12-27 特殊マスサンプルv9（復活あり穴のかけら増量）
+
+- ユーザー指示「もうちょっとかけらを残してほしい」に対応。穴の大きさはv8程度（内面の大半）を維持しつつ、周囲に残る破片を増量。穴の内側の縁全周に、明るい上面と白い縁取りを持つ傾いたラベンダーグレー破片が張り出し、落ち込む破片も増やした。ひび割れ側テイスト維持。
+- 青淵パネル土台へ合成。他のマスはv8維持。一覧: field-proof/tile_special_samples_v9.png、個別 tile_special_v9_<種別>_diamond.png、構築 build_special_tiles_sample_v9.py、生成素材 special-v9/（リポジトリ未収録）。未組み込み・未push。水・砂は次回。
+
+### 2026-12-27 特殊マスサンプルv10（水・砂追加、計9種）
+
+- ユーザー指示「水と砂のサンプルも作って」対応。v9までのテイスト（アニメ調セルシェーディング、大きな色面、はっきりした陰影、立体感、リアル質感・落書き風禁止、青淵パネル土台）を維持。
+- 水 WATER: 盛り上がる水面・白い波頭・大きな泡で立体感。砂 SAND: 盛り上がる砂丘の稜線・明暗の側面・小石で立体感。内面は生成テクスチャ（2パネルシート）を青淵パネルへ合成。
+- 成果物（リポジトリ未収録）: `~/workspace/goals/battlenetwork-3d/files/field-proof/tile_special_samples_v10.png`（毒・マグマ・穴2種・氷・草・ひび割れ・水・砂の計9種一覧）、個別 `tile_special_v10_<種別>_diamond.png`、構築スクリプト `build_special_tiles_sample_v10.py`、生成素材 `special-v10/`。
+- サンプル提示のみでゲーム未組み込み。pushはしていない（HANDOVER追記のみ）。
+
+## 2026-12-27 特殊マス9種をバトルフィールドへ2×2仮配置（見え方確認用）
+
+- ユーザー指示「各特殊マスを2×2でバトルフィールドに反映して。実際の見え方を確認する」対応。正式なステージ配置ではなく見え方確認用の仮配置。
+- 配置（2×2ブロック左上 row/col、プレイヤー初期位置 row10/col10 と敵出現 col13〜14 を回避）: 毒(3,3)、マグマ(3,7)、穴・復活しない(3,11)、穴・復活する(7,3)、氷(7,7)、草(7,11)、ひび割れ(11,3)、水(11,7)、砂(11,11)。`js/field/special-tile-check-layout.js` が baseTerrain として置くため Wave 切替時の resetTerrain でも維持される。
+- 地形定義: `field-grid.js` に WATER / SAND を追加。穴の復活有無は既存 HOLE_KIND（PERMANENT/RESTORABLE）で表現し、`setBaseTerrain(row,col,terrain,{holeKind})` で初期配置の種別を指定可能にした。初期配置の復活あり穴は自動復活タイマーを開始しない（確認用仮配置のため。正式仕様は未確定）。判定・床効果の実処理は変更なし（水・砂含め床効果は未実装のまま）。
+- 描画の共通化: 地形の見た目は `field-grid-renderer.js` が一元管理（terrainchange / holerestoreblink を受けてマス単位DOMを再利用、通常マスへ戻ると除去）。旧 crackout-pattern-test-ui.js のSVG地形描画（ひび割れ/穴）は廃止し移管。画像はサンプルv10ダイヤモンド（518×259）を WebP q80 化し `css/field-grid.css` の `.terrainTile` 系9クラスへ data URI 埋め込み（構築: field-proof/build_special_tiles_ingame.py、再実行可能）。
+- バージョン: field-grid.css v49、field-grid.js v43、field-grid-renderer.js v41、special-tile-check-layout.js v1、crackout-pattern-test-ui.js v9、SWキャッシュ v271。
+- 検証: JS構文OK（変更5ファイル＋sw.js）、data URI 11件（既存2＋特殊9）すべて接頭辞確認＋デコードOK（WEBP 518×259）、ローカルHTTPで対象7ファイル200。ヘッドレスChromium（852×393、確認用に倍率0.20・スタート画面除去・CUSTOMモーダルを閉じた状態）でミッション開始後も特殊マス36枚（9種×4）が描画され、プレイヤーは通常マス(10,10)、穴種別 PERMANENT/RESTORABLE を確認。スクリーンショット: field-proof/tile_special_ingame_check.png（全9ブロックがマス目に合って表示）。実機確認は未実施（push後に再読み込みで新SW）。pushはしていない。
+- 既存の別件: `js/ui/enemy1-pattern-test-ui.js` が要求する BattleNetworkEnemy1Runtime（enemy1-runtime.js）が index.html に読み込まれておらず、起動時に例外が出る（今回の変更とは無関係、未修正）。
+- 次の一手: ユーザーの実機見え方確認。正式配置・床効果・初期配置の復活あり穴の自動復活仕様は未確定。

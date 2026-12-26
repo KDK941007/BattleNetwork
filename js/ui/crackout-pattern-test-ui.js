@@ -16,7 +16,6 @@
   let lastTileKey='';
   let triggerWatchId=0;
   let previewFrame=null;
-  const terrainVisuals=new Map();
 
   const previewSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   const previewPath=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -80,57 +79,7 @@
   }
   function tileKey(tile){return `${tile.row}:${tile.col}`}
 
-  function ensureTerrainVisual(tile){
-    const key=tileKey(tile);
-    let entry=terrainVisuals.get(key);
-    if(entry)return entry;
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    const base=document.createElementNS('http://www.w3.org/2000/svg','path');
-    const crack=document.createElementNS('http://www.w3.org/2000/svg','path');
-    svg.dataset.crackoutTerrain=key;
-    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-    svg.style.cssText=`position:absolute;width:${w}px;height:${h}px;left:0;top:0;z-index:4;pointer-events:none;opacity:1;contain:layout paint style;`;
-    base.setAttribute('d',`M ${w/2} 0 L ${w} ${h/2} L ${w/2} ${h} L 0 ${h/2} Z`);
-    crack.setAttribute('d',`M ${w*.50} ${h*.06} L ${w*.42} ${h*.40} L ${w*.59} ${h*.53} L ${w*.45} ${h*.94} M ${w*.42} ${h*.40} L ${w*.20} ${h*.58} M ${w*.59} ${h*.53} L ${w*.82} ${h*.70}`);
-    crack.setAttribute('fill','none');
-    crack.setAttribute('stroke-linecap','round');
-    crack.setAttribute('stroke-linejoin','round');
-    svg.append(base,crack);
-    const center=FIELD.tileToWorldCenter(tile.row,tile.col);
-    const p=project(center.x,center.y);
-    svg.style.transform=`translate(${p.x-w/2}px,${p.y-h/2}px)`;
-    scene.appendChild(svg);
-    entry={svg,base,crack};
-    terrainVisuals.set(key,entry);
-    return entry;
-  }
-
-  function renderTerrain(tile){
-    if(!tile)return;
-    const terrain=tile.currentTerrain;
-    const key=tileKey(tile);
-    if(terrain!==FIELD.TERRAIN.CRACKED&&terrain!==FIELD.TERRAIN.HOLE){
-      terrainVisuals.get(key)?.svg.remove();
-      terrainVisuals.delete(key);
-      return;
-    }
-    const entry=ensureTerrainVisual(tile);
-    entry.svg.style.opacity='1';
-    if(terrain===FIELD.TERRAIN.CRACKED){
-      entry.base.setAttribute('fill','rgb(111,63,27)');
-      entry.base.setAttribute('stroke','rgb(255,183,63)');
-      entry.base.setAttribute('stroke-width','10');
-      entry.crack.setAttribute('stroke','rgb(255,255,225)');
-      entry.crack.setAttribute('stroke-width','11');
-      entry.crack.style.opacity='1';
-    }else{
-      entry.base.setAttribute('fill','rgb(0,0,0)');
-      entry.base.setAttribute('stroke','rgb(19,43,54)');
-      entry.base.setAttribute('stroke-width','10');
-      entry.crack.style.opacity='0';
-    }
-  }
-
+  // 地形の見た目は field-grid-renderer.js が terrainchange を受けて描画する。
   function isOccupiedByEnemy(tile){
     return ENEMY.getActiveEnemies().some(enemy=>{
       const enemyTile=FIELD.getTileAtWorld(enemy.x,enemy.y);
@@ -141,10 +90,9 @@
   function applyCrackOut(tile){
     if(!tile)return Object.freeze({applied:false,reason:'NO_TARGET',terrain:null});
     const current=tile.currentTerrain;
-    if(current===FIELD.TERRAIN.HOLE){renderTerrain(tile);return Object.freeze({applied:false,reason:'ALREADY_HOLE',terrain:current})}
+    if(current===FIELD.TERRAIN.HOLE){return Object.freeze({applied:false,reason:'ALREADY_HOLE',terrain:current})}
     const next=current===FIELD.TERRAIN.CRACKED?FIELD.TERRAIN.HOLE:(isOccupiedByEnemy(tile)?FIELD.TERRAIN.CRACKED:FIELD.TERRAIN.HOLE);
     const changed=FIELD.setTerrain(tile.row,tile.col,next);
-    renderTerrain(changed);
     return Object.freeze({applied:true,reason:null,terrain:next});
   }
 
@@ -175,20 +123,6 @@
 
   const queueObserver=new MutationObserver(syncPreviewTracking);
   queueObserver.observe(queue,{childList:true,subtree:true,characterData:true});
-
-  window.addEventListener('battlenetwork:terrainchange',event=>{
-    const row=Number(event.detail?.row),col=Number(event.detail?.col);
-    if(!Number.isFinite(row)||!Number.isFinite(col))return;
-    renderTerrain(FIELD.getTile(row,col));
-  });
-
-  window.addEventListener('battlenetwork:holerestoreblink',event=>{
-    const row=Number(event.detail?.row),col=Number(event.detail?.col);
-    if(!Number.isFinite(row)||!Number.isFinite(col))return;
-    const tile=FIELD.getTile(row,col);
-    if(!tile||tile.currentTerrain!==FIELD.TERRAIN.HOLE||tile.holeKind!==FIELD.HOLE_KIND.RESTORABLE)return;
-    ensureTerrainVisual(tile).svg.style.opacity=event.detail?.visible===true?'1':'0';
-  });
 
   window.BattleNetworkCrackOut=Object.freeze({
     getTargetTile:()=>getTarget(),
