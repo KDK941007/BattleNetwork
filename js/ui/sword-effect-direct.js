@@ -1,8 +1,8 @@
 (()=>{
   const scene=document.getElementById('scene');
   const FIELD=window.BattleNetworkField;
-  if(!scene||!FIELD||scene.dataset.swordEffectHook==='v17')return;
-  scene.dataset.swordEffectHook='v17';
+  if(!scene||!FIELD||scene.dataset.swordEffectHook==='v18')return;
+  scene.dataset.swordEffectHook='v18';
 
   const SWORD_ID='CHIP_0002';
   const WIDE_ID='CHIP_0003';
@@ -10,7 +10,7 @@
   const TILE=Number(FIELD.TILE_SIZE)||180;
   const DURATION=220;
   const DEFAULT_FORWARD_OFFSET=100;
-  const VISUAL_LIFT=-30;
+  const VISUAL_LIFT=-130; // ネクシアの胸の高さ（地面から約130px、バスターのCHEST_HEIGHT_PXと同じ基準）
   const PAD=60;
   const DPR=Math.min(2,Math.max(1,window.devicePixelRatio||1));
   const nativeAppendChild=scene.appendChild.bind(scene);
@@ -127,7 +127,7 @@
     const height=parseFloat(sourceNode?.style?.height)||90;
     const left=parseFloat(sourceNode?.style?.left)||0;
     const top=parseFloat(sourceNode?.style?.top)||0;
-    return {x:left+width/2+dirX*forward,y:top+height/2+dirY*forward};
+    return {x:left+width/2+dirX*forward,y:top+height/2+dirY*forward+VISUAL_LIFT};
   }
 
   function swordGeometry(type){

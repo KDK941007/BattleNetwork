@@ -127,3 +127,9 @@
 - 対応: buster-projectile-layer.js の normal/charged configをbd1effdのorbグラデーションへ戻し（radius 50%をconfig化、素材系は0）。css/attack-effects.css のscene側 .bullet.normal/.bullet.charged も同グラデーションへ戻し、チャージ中の矢印先端オーブもbd1effdのグラデーションへ復帰。--fx-bolt-normal / --fx-charged のdata URIは削除（参照残りなしを確認）。
 - 維持: 発射高さ胸130px（CHEST_HEIGHT_PX、scene側マージンは中心が同じ高さになるよう再計算: normal margin-top -104px、charged -110px）。バルカン・ダーク・スプレッド・敵弾・爆発・斬撃・キャノンの生成素材は現行維持。回復は前節で復帰済み。判定・HitBox・弾速は未変更。
 - 保留: 実機での見え方確認（グラデーションのバスターと生成素材の他弾が並んだ違和感の有無）。攻撃モーションは動画生成上限リセット2026-12-29 16:59 JST後。
+
+## 2026-12-27 回復エフェクト復帰とソード高さ修正（SW v246、未push）
+
+- ユーザー指摘: 回復エフェクトが改修前に戻っていない／ソードの高さが地面のまま。
+- 原因（回復）: 実表示は recovery-effect.js の緑粒子＋プレイヤーフラッシュで、healPulse は同JSが display:none にする。590fbc0 の「復帰」は非表示の healPulse をグラデーション化しただけで、attack-effects.css にその上書きが残っていた。今回その上書きを完全に除去し、改修前（bd1effd以前: css/style.css の .healPulse＋緑粒子）の状態へ正確に戻した。
+- ソード: sword-effect-direct.js の VISUAL_LIFT を -30→-130 に変更し、斬撃表示をネクシアの胸の高さ（地面から約130px、バスターのCHEST_HEIGHT_PXと同じ基準）へ上げた。フォールバック経路にも同じリフトを適用。判定・Rangeは未変更。

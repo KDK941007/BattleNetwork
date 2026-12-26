@@ -48,19 +48,7 @@
 @keyframes boomFx{from{opacity:1;transform:scale(.55)}60%{opacity:1}to{opacity:0;transform:scale(1.3)}}
 @keyframes boomRing{from{opacity:.9;transform:scale(.45)}to{opacity:0;transform:scale(1.25)}}
 
-/* --- 回復（2026-12-27 ユーザー指摘でグラデーション版 bd1effd の表現へ戻した。
-   実表示は recovery-effect.js の緑粒子で、healPulse は同JSが非表示にする） --- */
-.healPulse{
-  border:0;
-  background:radial-gradient(circle,#eafff0 0 14%,rgba(140,255,180,.75) 34%,rgba(60,230,130,.35) 62%,transparent 82%);
-  box-shadow:0 0 18px rgba(90,255,160,.55);
-}
-.healPulse::before,.healPulse::after{ /* 十字 */
-  content:"";position:absolute;left:50%;top:50%;background:rgba(240,255,246,.95);
-  border-radius:3px;box-shadow:0 0 8px rgba(120,255,180,.9);
-}
-.healPulse::before{width:14%;height:52%;transform:translate(-50%,-50%)}
-.healPulse::after{width:52%;height:14%;transform:translate(-50%,-50%)}
+/* 回復エフェクトは改修前の表現（css/style.css の .healPulse＋recovery-effect.js の緑粒子）のまま。上書きしない。 */
 
 /* --- Rangeプレビュー: 発光と流れる破線（表示中のみ・静的形状） --- */
 .battleRangeShape[data-range-type="line"]{
