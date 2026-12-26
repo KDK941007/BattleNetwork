@@ -15,9 +15,18 @@
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const project=(x,y)=>({x:(x-y)*PX+SW/2,y:(x+y)*PY});
 
+  const MIGRATION_KEY='battleNetworkCameraZoomBugFixV1';
   function loadZoom(){
     const raw=localStorage.getItem(STORAGE_KEY);
     const value=raw===null?NaN:Number(raw);
+    // 旧バグ: 未保存時にNumber(null)=0を下限0.20へ丸めて保存し得たため、
+    // 保存値がちょうど下限0.20の場合は一度だけ既定0.58へ移行する。
+    // 意図的に0.20へ設定していた場合と区別できないため、その場合も一度だけ既定へ戻る。
+    if(value===MIN_ZOOM&&!localStorage.getItem(MIGRATION_KEY)){
+      localStorage.setItem(MIGRATION_KEY,'1');
+      localStorage.setItem(STORAGE_KEY,String(DEFAULT_ZOOM));
+      return DEFAULT_ZOOM;
+    }
     return Number.isFinite(value)&&value>0?clamp(value,MIN_ZOOM,MAX_ZOOM):DEFAULT_ZOOM;
   }
 
