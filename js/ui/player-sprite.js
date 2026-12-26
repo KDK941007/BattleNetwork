@@ -1,6 +1,9 @@
 (()=>{ // ネクシア16方向スプライト（動画生成方式）: 向きは22.5度刻み、走行フレームは移動距離に同期
 const player=document.getElementById('player');if(!player)return;
 const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=22;
+// ステータス連動: 移動スピード(moveSpeed)の基準値。脚の回転速度に(moveSpeed/基準値)を乗じ、
+// 移動スピードのステータスが上がるほど距離同期分に加えて脚自体も速く回る仕様（2026-12-26ユーザー決定）
+const BASE_MOVE_SPEED=300;
 // 方向別速度係数（方向インデックス順、0=右・4=下・8=左・12=上）。画面移動速度が速い真横ほど係数を下げ、
 // 脚先端の見た目速度（振り幅×回転速度）を全方向で揃える。真横・斜め上・真北は振り幅が大きく係数を下げる。
 // 真南は脚が手前に動くため2D計測では小さく出るが、係数上限1.5で頭打ち（実測2026-12-26）。
@@ -11,9 +14,9 @@ const SIZE_KEY='bn-nexia-sprite-scale-v2';
 let scale=parseFloat(localStorage.getItem(SIZE_KEY));
 if(!(scale>=0.8&&scale<=2.0))scale=1.6;
 // テスト用: 走行アニメーション速度倍率（方向別係数の相対関係は維持）。正式化時にUIごと外す
-const SPEED_KEY='bn-nexia-run-speed';
+const SPEED_KEY='bn-nexia-run-speed-v2';
 let speedScale=parseFloat(localStorage.getItem(SPEED_KEY));
-if(!(speedScale>=0.5&&speedScale<=4.0))speedScale=1.0;
+if(!(speedScale>=0.5&&speedScale<=4.0))speedScale=3.0; // 正式値3.0倍（2026-12-26ユーザー決定）
 let lastPos=null,phase=0,lastKey='',curDir=null,lastMoving=null,lastDir=0,lastFrame=0;
 function applyScale(){
  player.style.width=(CELL_W*scale)+'px';
@@ -42,7 +45,9 @@ function tick(){requestAnimationFrame(tick);
  const moving=moved>0.01;
  const dir=dirIndex(face.x,face.y);
  // 位相はフレーム単位で累積（方向別係数を掛けても方向切替時にフレームが跳ばない）
- if(moving)phase+=moved*DIR_SPEED[dir]*speedScale/STRIDE_PX;
+ if(moving){const ms=api.getParameters?api.getParameters().moveSpeed:BASE_MOVE_SPEED;
+  const statScale=(Number.isFinite(ms)&&ms>0?ms:BASE_MOVE_SPEED)/BASE_MOVE_SPEED;
+  phase+=moved*DIR_SPEED[dir]*speedScale*statScale/STRIDE_PX}
  const frame=moving?Math.floor(phase)%FRAMES:0;
  const key=(moving?'run':'idle')+':'+dir+':'+frame;
  if(key===lastKey)return;lastKey=key;
