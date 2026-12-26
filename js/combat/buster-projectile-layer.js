@@ -15,12 +15,15 @@
   layer.style.zIndex='6';
   battle.appendChild(layer);
 
+  // 2026-12-27: 単色楕円から、白い芯＋色面＋尾のグラデーションへ改修。
+  // 性能規約により連射系（vulcan/spread）に box-shadow/filter は付けない。
+  const orb=(core,mid,edge)=>`radial-gradient(ellipse 40% 60% at 76% 50%,#fff 0 24%,${core} 46%,transparent 70%),radial-gradient(ellipse at 56% 50%,${core} 0 30%,${mid} 60%,${edge} 88%,transparent 100%),linear-gradient(90deg,transparent 0 6%,${edge} 42%,transparent 78%)`;
   const config=Object.freeze({
-    normal:Object.freeze({width:30,height:15,border:'2px solid rgba(205,248,255,.9)',background:'#66ddff'}),
-    charged:Object.freeze({width:52,height:26,border:'2px solid rgba(255,220,210,.92)',background:'#ff514e'}),
-    vulcan:Object.freeze({width:34,height:17,border:'1px solid rgba(255,246,174,.9)',background:'#ffe97a'}),
-    darkVulcan:Object.freeze({width:38,height:19,border:'1px solid rgba(218,166,255,.95)',background:'radial-gradient(ellipse at 72% 50%,rgba(231,190,255,.98) 0 8%,rgba(149,74,201,.96) 24%,rgba(73,27,102,.98) 58%,rgba(24,8,34,1) 100%)',boxShadow:'0 0 6px rgba(185,105,238,.88),0 0 12px rgba(89,35,126,.62)'}),
-    spread:Object.freeze({width:38,height:19,border:'1px solid rgba(205,248,255,.92)',background:'#8eeaff'})
+    normal:Object.freeze({width:34,height:16,border:'0',background:orb('#c9f6ff','#3fc9ff','rgba(20,120,255,.85)'),boxShadow:'0 0 8px rgba(70,205,255,.7)'}),
+    charged:Object.freeze({width:58,height:28,border:'0',background:orb('#ffe9c9','#ff7a3c','rgba(230,30,30,.9)'),boxShadow:'0 0 14px rgba(255,80,50,.8)'}),
+    vulcan:Object.freeze({width:36,height:16,border:'0',background:orb('#fffbe0','#ffe14d','rgba(255,160,30,.85)')}),
+    darkVulcan:Object.freeze({width:40,height:19,border:'0',background:orb('#f3dcff','#a04fe0','rgba(60,10,110,.95)'),boxShadow:'0 0 8px rgba(170,90,240,.75)'}),
+    spread:Object.freeze({width:42,height:19,border:'0',background:orb('#eaffff','#6fe3ff','rgba(30,160,255,.85)')})
   });
   const LEGACY_TRANSLATE_X=9;
   const LEGACY_TRANSLATE_Y=34;

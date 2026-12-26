@@ -46,7 +46,7 @@
   function createTelegraph(){
     const el=document.createElement('div');
     el.className='enemyTestTelegraph';
-    el.style.cssText='opacity:0;position:absolute;height:6px;transform-origin:0 50%;background:rgba(255,76,76,.72);border:1px solid rgba(255,230,120,.95);border-radius:4px;box-shadow:0 0 5px rgba(255,70,70,.45);pointer-events:none;will-change:transform,opacity;contain:layout paint style;';
+    el.style.cssText='opacity:0;position:absolute;height:6px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,60,60,.25),rgba(255,90,70,.85) 55%,#ffd66d);border:0;border-radius:4px;box-shadow:0 0 7px rgba(255,80,60,.55);pointer-events:none;will-change:transform,opacity;contain:layout paint style;';
     layer.appendChild(el);
     return el;
   }
@@ -63,7 +63,7 @@
   function createProjectile(){
     const el=document.createElement('div');
     el.className='enemyTestProjectile';
-    el.style.cssText='opacity:0;position:absolute;width:28px;height:14px;border-radius:50%;background:#ff4a50;border:2px solid #ffd66d;box-shadow:0 0 8px rgba(255,80,80,.65);pointer-events:none;transform-origin:center;will-change:transform,opacity;contain:layout paint style;';
+    el.style.cssText='opacity:0;position:absolute;width:28px;height:14px;border-radius:50%;background:radial-gradient(ellipse 42% 62% at 74% 50%,#fff 0 22%,#ffd9a8 44%,transparent 68%),radial-gradient(ellipse at 54% 50%,#ffb03a 0 28%,#ff5a3c 60%,rgba(200,20,40,.9) 88%,transparent 100%);border:0;box-shadow:0 0 9px rgba(255,90,60,.7);pointer-events:none;transform-origin:center;will-change:transform,opacity;contain:layout paint style;';
     layer.appendChild(el);
     return el;
   }

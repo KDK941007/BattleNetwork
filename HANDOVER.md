@@ -97,3 +97,10 @@
 - 素材: チップ「メットガード1」のデザインと盾なし・両腕が見える姿を保持し、ネクシア参照画像の画風で1600x1600生成。マゼンタクロマキー切り抜き、縁のマゼンタ被りを除去し、セル466x433・左=通常/右=左右反転の2セルシート（932x433 WebP、quality 92）を css/enemy-sprite.css のdata URIへ差し替え。表示160x149pxとセル縦横比は維持し、歪みなしで収容。生成元・切り抜き・シート・旧新比較は作業側 ~/workspace/goals/battlenetwork-3d/files/enemy-proof/mettaur_hq_*。
 - 組込み: index.html enemy-sprite.css v3、SW v241。判定・HitBox・左右反転・麻痺表現は未変更。
 - 保留: 実機での品質・サイズ確認、移動・攻撃・被弾モーション（動画生成上限リセット2026-12-29 16:59 JST後）、assets分離。
+
+## 2026-12-27 攻撃イラスト・エフェクト改修（SW v242、未push）
+
+- ユーザー指摘「攻撃イラストがチープ」への対応。原因は弾が単色楕円＋細い縁、爆発・回復が単色円＋枠線で、ネクシア/メットールの画風（大きな色面・強い陰影・発光）と揃っていなかったこと。
+- 改修: 新規 css/attack-effects.css（弾の尾・爆発の芯＋衝撃波リング・回復の十字・チャージオーブ・Rangeプレビューの発光と流れる破線）。buster-projectile-layer.js の弾configを白い芯＋色面＋尾のグラデーションへ（normal/charged/vulcan/darkVulcan/spread）。enemy-attack-layer.js の敵弾・予告線も同様。sword-effect-direct.js の斬撃は事前描画Canvasに発光・白い芯・縁を追加。
+- 性能規約遵守: アニメーションはtransform/opacityのみ、連射弾（vulcan/spread）にbox-shadow/filterなし、斬撃は事前描画のまま。判定・HitBox・速度は未変更。
+- 保留: 実機での見え方確認。攻撃モーション（ネクシアの腕振り等）は動画生成上限リセット2026-12-29 16:59 JST後。命中時の火花等の追加エフェクトは未実施。

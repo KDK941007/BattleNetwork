@@ -201,11 +201,27 @@
     gradient.addColorStop(.70,'rgba(0,240,255,.80)');
     gradient.addColorStop(1,'rgba(0,180,255,.50)');
 
+    // 2026-12-27: 事前描画のため実行時コストなし。外側の発光・色面・白い芯・縁の3層で立体感を出す。
     ctx.save();
     ctx.globalAlpha=.96;
     ctx.fillStyle=gradient;
-    ctx.shadowColor='rgba(0,220,255,.45)';
-    ctx.shadowBlur=10;
+    ctx.shadowColor='rgba(0,220,255,.65)';
+    ctx.shadowBlur=16;
+    modelPath(ctx,type);
+    ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.lineWidth=3;
+    ctx.strokeStyle='rgba(225,252,255,.95)';
+    ctx.stroke();
+    ctx.globalAlpha=.85;
+    ctx.translate(g.left+(g.xTip-g.left)*.18,0);
+    ctx.scale(.72,.55);
+    ctx.translate(-(g.left+(g.xTip-g.left)*.18),0);
+    const core=ctx.createLinearGradient(g.left,0,g.xTip,0);
+    core.addColorStop(0,'rgba(160,240,255,.0)');
+    core.addColorStop(.55,'rgba(255,255,255,.95)');
+    core.addColorStop(1,'rgba(200,250,255,.55)');
+    ctx.fillStyle=core;
     modelPath(ctx,type);
     ctx.fill();
     ctx.restore();

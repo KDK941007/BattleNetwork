@@ -1,0 +1,85 @@
+/* BattleNetwork - attack visuals (2026-12-27)
+   ネクシア/メットールの画風（大きな色面・強い陰影・発光）に合わせた攻撃表示。
+   性能規約: アニメーションは transform/opacity のみ。連射弾に filter/大きな影は使わない。
+   弾の向きは要素の rotate で進行方向（+x）が前になる前提で、尾は左側に描く。 */
+
+/* --- 弾（scene側: cannon等。buster系は buster-projectile-layer.js のconfig） --- */
+.bullet{overflow:visible}
+.bullet::before{ /* 尾の光跡 */
+  content:"";position:absolute;right:55%;top:50%;width:180%;height:56%;
+  transform:translateY(-50%);border-radius:50%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--trail,rgba(80,217,255,.55)));
+}
+.bullet.cannon{
+  --trail:rgba(255,190,60,.55);
+  background:
+    radial-gradient(ellipse 42% 62% at 76% 50%,#fff 0 26%,rgba(255,246,200,.95) 48%,transparent 72%),
+    radial-gradient(ellipse at 58% 50%,#ffe98a 0 34%,#ffb52e 62%,rgba(255,122,24,.92) 88%,rgba(255,90,10,0) 100%);
+  box-shadow:0 0 10px rgba(255,180,50,.75);
+}
+
+/* --- チャージ中の矢印先端オーブ --- */
+.arrow.charging:before,.arrow.ready:before{
+  background:radial-gradient(circle at 38% 34%,#fff 0 18%,#bdf3ff 34%,#45d9ff 62%,rgba(20,140,255,.25) 82%,transparent 100%);
+  box-shadow:0 0 14px rgba(60,200,255,.85);
+}
+.arrow.ready:before{
+  background:radial-gradient(circle at 38% 34%,#fff 0 16%,#ffe3c2 32%,#ff7a4d 58%,#ff2e2e 80%,rgba(255,40,40,.15) 100%);
+  box-shadow:0 0 18px rgba(255,70,50,.9);
+}
+
+/* --- 斬撃フォールバック（通常は sword-effect-direct.js のCanvas描画） --- */
+.slash{
+  border:0;
+  background:conic-gradient(from 200deg at 50% 50%,transparent 0deg,rgba(90,225,255,.15) 40deg,rgba(220,252,255,.95) 78deg,rgba(60,200,255,.55) 105deg,transparent 150deg);
+  -webkit-mask:radial-gradient(circle,transparent 52%,#000 60%,#000 88%,transparent 96%);
+          mask:radial-gradient(circle,transparent 52%,#000 60%,#000 88%,transparent 96%);
+}
+
+/* --- 爆発（bomb等。ミニボムは専用演出が上書き） --- */
+.boom{
+  border:0;
+  background:
+    radial-gradient(circle at 50% 50%,#fff 0 12%,#fff3b0 24%,#ffc93e 42%,#ff7a1a 64%,rgba(220,50,10,.55) 80%,transparent 96%);
+  animation:boomFx .38s ease-out forwards;
+}
+.boom::after{ /* 衝撃波リング */
+  content:"";position:absolute;inset:6%;border-radius:50%;
+  border:5px solid rgba(255,214,110,.9);
+  box-shadow:0 0 14px rgba(255,160,50,.7),inset 0 0 12px rgba(255,190,80,.55);
+  animation:boomRing .38s ease-out forwards;
+}
+@keyframes boomFx{from{opacity:1;transform:scale(.55)}60%{opacity:1}to{opacity:0;transform:scale(1.3)}}
+@keyframes boomRing{from{opacity:.95;transform:scale(.45)}to{opacity:0;transform:scale(1.25)}}
+
+/* --- 回復 --- */
+.healPulse{
+  border:0;
+  background:radial-gradient(circle,#eafff0 0 14%,rgba(140,255,180,.75) 34%,rgba(60,230,130,.35) 62%,transparent 82%);
+  box-shadow:0 0 18px rgba(90,255,160,.55);
+}
+.healPulse::before,.healPulse::after{ /* 十字 */
+  content:"";position:absolute;left:50%;top:50%;background:rgba(240,255,246,.95);
+  border-radius:3px;box-shadow:0 0 8px rgba(120,255,180,.9);
+}
+.healPulse::before{width:14%;height:52%;transform:translate(-50%,-50%)}
+.healPulse::after{width:52%;height:14%;transform:translate(-50%,-50%)}
+
+/* --- Rangeプレビュー: 発光と流れる破線で視認性を上げる（表示中のみ・静的形状） --- */
+.battleRangeShape[data-range-type="line"]{
+  fill:rgba(255,214,80,.30);stroke:rgba(255,236,150,.98);
+  filter:drop-shadow(0 0 6px rgba(255,190,50,.55));
+}
+.battleRangeShape[data-range-type="rect"]{
+  fill:rgba(90,225,255,.30);stroke:rgba(190,248,255,.98);
+  filter:drop-shadow(0 0 6px rgba(70,210,255,.55));
+}
+.battleRangeShape[data-range-type="circle"]{
+  fill:rgba(255,150,50,.26);stroke:rgba(255,205,120,.98);
+  filter:drop-shadow(0 0 6px rgba(255,150,50,.55));
+  animation:rangeDashFlow 1.1s linear infinite;
+}
+@keyframes rangeDashFlow{to{stroke-dashoffset:-34}}
+.cannonPreview{background:linear-gradient(90deg,rgba(255,190,60,.18),rgba(255,229,96,.38));border-color:rgba(255,240,170,.98);box-shadow:0 0 10px rgba(255,190,50,.45)}
+.meleePreview{background:linear-gradient(90deg,rgba(70,210,255,.16),rgba(140,240,255,.36));border-color:rgba(200,250,255,.98);box-shadow:0 0 10px rgba(70,210,255,.45)}
+.bombTarget{background:radial-gradient(circle,rgba(255,190,80,.34),rgba(255,130,40,.14) 70%);border-color:rgba(255,210,130,.98);box-shadow:0 0 12px rgba(255,150,50,.45)}
