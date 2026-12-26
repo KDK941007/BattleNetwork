@@ -255,3 +255,8 @@
 - 検証: 変更JSの構文確認OK。ローカルHTTPで index.html / css/style.css / css/home-field.css / field-view.js / field-grid-renderer.js / game.js / player-sprite.js / camera-zoom-settings.js / home-field.js / sw.js すべて200。実機確認は未実施（push後、再読み込みで新SW）。
 - 残した差分: 通常フィールド固有の地点座標・歩き/走り速度、スプライトのフレーム数・方向別脚速度・ストライド（バトル/通常で同値だが未共通化）、床の背景模様・色、敵等の表示寸法、範囲/ボム/ソード表示レイヤーの実寸取得方法。CSSフォールバック値（シーン5184x2592、セル108x136）は共通モジュール読込失敗時用に残す。
 - 起動目印: `game.js?v=117`、SWキャッシュv260。index.htmlのhome-field.css v5 / home-field.js v6、field-view.js v1。
+
+## 2026-12-27 共通化方針（ユーザー指示）
+
+- 通常フィールドのサイズ問題は、バトル側を正としてフィールド・ネクシア表示仕様を共通モジュール（js/field/field-view.js）へ集約して解決（57d0303、SW v260、実機確認済み）。
+- 今後も共通処理にできるものは共通化し、効率よく品質を保つこと。共通化はバトル側の現行仕様をベースとする。
