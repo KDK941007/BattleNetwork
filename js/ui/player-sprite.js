@@ -1,6 +1,6 @@
 (()=>{ // ネクシア16方向スプライト（動画生成方式）: 向きは22.5度刻み、走行フレームは移動距離に同期
 const player=document.getElementById('player');if(!player)return;
-const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=30;
+const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=18;
 let lastPos=null,dist=0,lastKey='';
 function dirIndex(dx,dy){const a=Math.atan2((dx+dy)*.36,(dx-dy)*.72)*180/Math.PI;return ((Math.round(a/22.5)%DIRS)+DIRS)%DIRS}
 function tick(){requestAnimationFrame(tick);
