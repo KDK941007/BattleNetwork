@@ -164,3 +164,6 @@
 - buster-projectile-layer.js のCanvas生成方式（boltSprite/orbSprite）は撤去。scene側 .bullet.normal/.charged とチャージオーブも同素材。芯の脈動・放電リングの疑似要素は維持。発射高さ胸130px・チャージオーブ胸位置・判定・弾速は未変更。filter/box-shadowなし。
 - index.html attack-effects.css v8 / buster-projectile-layer.js v91、SWキャッシュv250。
 - 保留: 実機での見え方確認。攻撃モーションは動画生成上限リセット2026-12-29 16:59 JST後。
+
+## 2026-12-27 ロックバスター弾サイズ3倍（SW v251、未push）
+- ユーザー指示により通常弾52×26→156×78px、チャージ弾84×44→252×132pxへ表示3倍。中心は胸130px維持、scene側 .bullet も同寸法・マージン再計算。チャージオーブは変更なし。判定・HitBox・弾速は未変更。

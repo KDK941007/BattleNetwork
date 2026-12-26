@@ -21,8 +21,8 @@
   // バルカン等も生成イラスト素材。素材は右向きで update() の rotate で進行方向へ向ける。判定・弾速は未変更。
   const sprite=varName=>`var(${varName}) center/contain no-repeat`;
   const config=Object.freeze({
-    normal:Object.freeze({width:52,height:26,border:'0',radius:'0',background:sprite('--fx-buster-normal')}),
-    charged:Object.freeze({width:84,height:44,border:'0',radius:'0',background:sprite('--fx-buster-charged')}),
+    normal:Object.freeze({width:156,height:78,border:'0',radius:'0',background:sprite('--fx-buster-normal')}),
+    charged:Object.freeze({width:252,height:132,border:'0',radius:'0',background:sprite('--fx-buster-charged')}),
     vulcan:Object.freeze({width:48,height:24,border:'0',background:sprite('--fx-bolt-vulcan')}),
     darkVulcan:Object.freeze({width:52,height:30,border:'0',background:sprite('--fx-bolt-dark')}),
     spread:Object.freeze({width:56,height:38,border:'0',background:sprite('--fx-bolt-spread')})
