@@ -1,32 +1,22 @@
 (()=>{ // 通常フィールド（ホーム）: スタート画面（ミッション選択）から入る先。正式仕様は未確定（HANDOVER.md参照）
 const battle=document.getElementById('battle');if(!battle)return;
 // バトルと同じ投影・スプライト仕様を再利用する（player-sprite.js / css/player-sprite.css）
-const WORLD=2000,PX=.72,PY=.36,SW=WORLD*PX*2,SH=WORLD*PY*2,DEAD=.12;
+// フィールド寸法・投影はバトルと同一（WORLD_SIZE=3600、TILE_SIZE=180、PX=.72、PY=.36）
+const WORLD=3600,TILE=180,PX=.72,PY=.36,SW=WORLD*PX*2,SH=WORLD*PY*2,DEAD=.12;
 const CELL_W=108,CELL_H=136,FRAMES=16,DIRS=16,STRIDE_PX=22,SCALE=1.6,SPEED_SCALE=3.0,BASE_MOVE_SPEED=300;
 const DIR_SPEED=[0.36,0.59,0.86,1.08,1.5,1.04,0.85,0.58,0.36,0.57,0.57,1.0,0.75,0.99,0.57,0.57];
 // 移動速度は仮値。正式な移動速度・ステータス連動は未確定
 // 通常は歩き（歩行モーション素材は未作成のため走行スプライトの脚速度を落として暫定表現）、B押下中は走り
 const WALK_SPEED=240,RUN_SPEED=450,WALK_PHASE_SCALE=SPEED_SCALE*.55;
-// サイズをバトルと一致させる: バトルの実効表示高=136*1.6*カメラ倍率（既定.58で約126px）。
-// 通常フィールドも同じカメラ倍率設定（camera-zoom-settings.js）を毎フレーム参照する
-let cachedZoom=null;
+// ワールド（床・地点）のカメラ倍率はバトルと同じ設定値をそのまま使う。
+// キャラの表示サイズには使わない（キャラ表示高はcss/home-field.cssで32dvhに直接指定。2026-12-27）
 function zoom(){
- if(cachedZoom)return cachedZoom;
- // バトル側ネクシア要素の実際の表示高から倍率を逆算し、表示サイズをバトルと一致させる。
- // 保存値・設定モジュールの読込タイミング・sceneのtransform表記に依存しない確実な方式
- // （2026-12-27: 保存値経由では実機で小さいままになる問題が繰り返したため変更）
- const bp=document.getElementById('player');
- if(bp){
-  const h=bp.getBoundingClientRect().height;
-  const z=h/(CELL_H*SCALE);
-  if(Number.isFinite(z)&&z>=.2&&z<=.62){cachedZoom=z;return z}
- }
  const z=window.BattleNetworkCameraZoomSettings?.get?.();
- cachedZoom=Number.isFinite(z)&&z>0?z:.58;return cachedZoom}
+ return Number.isFinite(z)&&z>0?Math.max(.2,Math.min(.62,z)):.58}
 const SPOTS=[
- {id:'shop',label:'ショップ（仮）',icon:'店',x:560,y:560,action:'調べる（仮）',toast:'ショップは未実装です（仮表示）'},
- {id:'mission',label:'ミッション受注（仮）',icon:'任',x:1440,y:560,action:'調べる（仮）',toast:'ミッション受注は未実装です（仮表示）'},
- {id:'gate',label:'バトルへ（仮）',icon:'戦',x:1000,y:1520,action:'バトルへ',toast:null}
+ {id:'shop',label:'ショップ（仮）',icon:'店',x:1008,y:1008,action:'調べる（仮）',toast:'ショップは未実装です（仮表示）'},
+ {id:'mission',label:'ミッション受注（仮）',icon:'任',x:2592,y:1008,action:'調べる（仮）',toast:'ミッション受注は未実装です（仮表示）'},
+ {id:'gate',label:'バトルへ（仮）',icon:'戦',x:1800,y:2736,action:'バトルへ',toast:null}
 ];
 const NEAR_RADIUS=280;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -48,6 +38,25 @@ root.innerHTML='<div class="homeWorld"><div class="homeFloor"></div></div>'
 battle.appendChild(root);
 const world=root.querySelector('.homeWorld');
 world.style.width=SW+'px';world.style.height=SH+'px';
+// マス目はバトルと同じ180ワールド単位ごとのSVG格子（field-grid-renderer.jsと同じ描き方）
+(function buildGrid(){
+ const NS='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(NS,'svg');
+ svg.setAttribute('class','homeGridSvg');
+ svg.setAttribute('viewBox',`0 0 ${SW} ${SH}`);
+ svg.setAttribute('preserveAspectRatio','none');
+ svg.setAttribute('aria-hidden','true');
+ const line=(a,b,edge)=>{const el=document.createElementNS(NS,'line');
+  el.setAttribute('x1',a.x);el.setAttribute('y1',a.y);
+  el.setAttribute('x2',b.x);el.setAttribute('y2',b.y);
+  el.setAttribute('class','homeGridLine'+(edge?' edge':''));
+  svg.appendChild(el)};
+ for(let i=0;i<=WORLD/TILE;i++){
+  line(proj(i*TILE,0),proj(i*TILE,WORLD),i===0||i===WORLD/TILE);
+  line(proj(0,i*TILE),proj(WORLD,i*TILE),i===0||i===WORLD/TILE);
+ }
+ root.querySelector('.homeFloor').appendChild(svg);
+})();
 const spotEls=SPOTS.map(spot=>{
  const el=document.createElement('div');el.className='homeSpot';
  el.innerHTML=`<div class="homeSpotIcon">${spot.icon}</div><div class="homeSpotLabel">${spot.label}</div>`;
@@ -56,7 +65,10 @@ const spotEls=SPOTS.map(spot=>{
 });
 const playerEl=document.createElement('div');
 playerEl.className='player nexiaSprite homePlayer';
-world.appendChild(playerEl);
+// キャラ要素はワールド（縮小transform付き）の外に置き、表示高をCSSで32dvhに直接指定する。
+// 倍率の逆算・保存値・設定参照では実機で小さいままになる問題が繰り返したため、
+// サイズ決定を計算方式から切り離した（2026-12-27）。位置だけワールド座標から画面座標へ変換する
+root.appendChild(playerEl);
 const prompt=root.querySelector('.homePrompt'),promptText=root.querySelector('.homePromptText'),
  promptBtn=root.querySelector('.homePromptBtn'),toast=root.querySelector('.homeToast'),
  joy=root.querySelector('.homeJoy'),knob=root.querySelector('.homeKnob'),
@@ -88,21 +100,23 @@ function dirIndex(dx,dy){const a=Math.atan2((dx+dy)*PY,(dx-dy)*PX)*180/Math.PI;
  s.curDir=((Math.round(a/22.5)%DIRS)+DIRS)%DIRS;return s.curDir}
 function render(moving,running){
  const p=proj(s.x,s.y),z=zoom();
- playerEl.style.transform=`translate(${p.x-CELL_W/2}px,${p.y-CELL_H}px)`;
- playerEl.style.width=(CELL_W*SCALE)+'px';playerEl.style.height=(CELL_H*SCALE)+'px';
- playerEl.style.marginLeft=(-(CELL_W*SCALE-CELL_W)/2)+'px';
- playerEl.style.marginTop=(-(CELL_H*SCALE-CELL_H))+'px';
+ const vw=viewW/z,vh=viewH/z;
+ const camX=clamp(p.x-vw/2,0,Math.max(0,SW-vw)),camY=clamp(p.y-vh*.58,0,Math.max(0,SH-vh));
+ world.style.transform=`scale(${z}) translate(${-camX}px,${-camY}px)`;
+ // キャラは画面座標で配置する。表示高32dvh・幅は縦横比108:136（css/home-field.cssで直接指定）。
+ // 足元（セル下端中央）をワールド座標の投影位置に合わせる
+ const ph=playerEl.offsetHeight||viewH*.32,pw=playerEl.offsetWidth||ph*CELL_W/CELL_H;
+ const sx=(p.x-camX)*z,sy=(p.y-camY)*z;
+ playerEl.style.transform=`translate(${sx-pw/2}px,${sy-ph}px)`;
  const dir=dirIndex(s.dx,s.dy),frame=moving?Math.floor(s.phase)%FRAMES:0;
  const key=(moving?'run':'idle')+':'+dir+':'+frame;
  if(key!==s.lastKey){s.lastKey=key;
   playerEl.classList.toggle('nexiaRunning',moving);
-  playerEl.style.backgroundSize=moving?(CELL_W*FRAMES*SCALE)+'px '+(CELL_H*DIRS*SCALE)+'px':(CELL_W*DIRS*SCALE)+'px '+(CELL_H*SCALE)+'px';
-  playerEl.style.backgroundPosition=moving?`${-frame*CELL_W*SCALE}px ${-dir*CELL_H*SCALE}px`:`${-dir*CELL_W*SCALE}px 0px`;}
+  // シート内位置は%指定にし、要素サイズ（32dvh）へ自動追従させる
+  playerEl.style.backgroundSize=moving?(FRAMES*100)+'% '+(DIRS*100)+'%':(DIRS*100)+'% 100%';
+  playerEl.style.backgroundPosition=moving?`${frame/(FRAMES-1)*100}% ${dir/(DIRS-1)*100}%`:`${dir/(DIRS-1)*100}% 0%`;}
  const mode=!moving?'':(running?'走り':'歩き');
  if(mode!==s.mode){s.mode=mode;title.textContent='通常フィールド（仮）'+(mode?'・'+mode:'')}
- const vw=viewW/z,vh=viewH/z;
- const camX=clamp(p.x-vw/2,0,Math.max(0,SW-vw)),camY=clamp(p.y-vh*.58,0,Math.max(0,SH-vh));
- world.style.transform=`scale(${z}) translate(${-camX}px,${-camY}px)`;
 }
 function updateNear(){
  let near=null,best=NEAR_RADIUS;
@@ -149,7 +163,7 @@ function open(fromMissionSelect=false){
  if(s.open)return;
  // バトル側は既存の遷移用APIで一時停止する（弾消去を伴う。正式導線は未確定）
  if(window.BattleNetworkPlayer?.pauseForWaveTransition?.()===false)return;
- s.open=true;cachedZoom=null;s.fromMissionSelect=fromMissionSelect;s.ix=s.iy=0;keys.clear();setBHeld(false);
+ s.open=true;s.fromMissionSelect=fromMissionSelect;s.ix=s.iy=0;keys.clear();setBHeld(false);
  // スタート画面（ミッション選択、z-index 180）が通常フィールドを覆うため、表示中は隠す
  const overlay=missionOverlay();if(overlay)overlay.hidden=true;
  root.classList.add('open');measure();applyActLayout();render(false,false);updateNear();
