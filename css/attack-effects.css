@@ -17,19 +17,62 @@
    projectile-shadow-renderer.js の性能用スタイル（単色＋!important）を上書きするため !important を使う。 */
 .bullet{overflow:visible;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;border:0!important;box-shadow:none!important}
 .bullet::before{content:none}
-.bullet.normal{width:34px;height:16px;margin-left:-8px;margin-top:-104px;border-radius:50%;background-image:radial-gradient(ellipse 40% 60% at 76% 50%,#fff 0 24%,#c9f6ff 46%,transparent 70%),radial-gradient(ellipse at 56% 50%,#c9f6ff 0 30%,#3fc9ff 60%,rgba(20,120,255,.85) 88%,transparent 100%),linear-gradient(90deg,transparent 0 6%,rgba(20,120,255,.85) 42%,transparent 78%)!important;box-shadow:0 0 8px rgba(70,205,255,.7)!important}
-.bullet.charged{width:58px;height:28px;margin-left:-20px;margin-top:-110px;border-radius:50%;background-image:radial-gradient(ellipse 40% 60% at 76% 50%,#fff 0 24%,#ffe9c9 46%,transparent 70%),radial-gradient(ellipse at 56% 50%,#ffe9c9 0 30%,#ff7a3c 60%,rgba(230,30,30,.9) 88%,transparent 100%),linear-gradient(90deg,transparent 0 6%,rgba(230,30,30,.9) 42%,transparent 78%)!important;box-shadow:0 0 14px rgba(255,80,50,.8)!important}
+.bullet.normal{width:52px;height:26px;margin-left:-17px;margin-top:-109px;border-radius:50%;background-image:radial-gradient(ellipse 30% 46% at 80% 50%,#fff 0 22%,#eafcff 48%,transparent 72%),radial-gradient(ellipse 42% 62% at 70% 50%,#eafcff 0 26%,#8fe9ff 58%,transparent 82%),radial-gradient(ellipse 58% 86% at 60% 50%,#8fe9ff 0 30%,#2fb9ff 62%,rgba(16,110,255,.85) 88%,transparent 100%),radial-gradient(ellipse 54% 15% at 32% 50%,rgba(16,110,255,.85) 0 30%,transparent 72%),radial-gradient(ellipse 44% 8% at 30% 34%,#2fb9ff 0 24%,transparent 70%),radial-gradient(ellipse 44% 8% at 30% 66%,#2fb9ff 0 24%,transparent 70%)!important;box-shadow:0 0 10px rgba(70,205,255,.65),0 0 22px rgba(30,140,255,.35)!important}
+.bullet.charged{width:84px;height:44px;margin-left:-33px;margin-top:-118px;border-radius:50%;background-image:radial-gradient(ellipse 30% 46% at 80% 50%,#fff 0 22%,#fff6e0 48%,transparent 72%),radial-gradient(ellipse 42% 62% at 70% 50%,#fff6e0 0 26%,#ffd166 58%,transparent 82%),radial-gradient(ellipse 58% 86% at 60% 50%,#ffd166 0 30%,#ff7a3c 62%,rgba(225,25,25,.9) 88%,transparent 100%),radial-gradient(ellipse 54% 15% at 32% 50%,rgba(225,25,25,.9) 0 30%,transparent 72%),radial-gradient(ellipse 44% 8% at 30% 34%,#ff7a3c 0 24%,transparent 70%),radial-gradient(ellipse 44% 8% at 30% 66%,#ff7a3c 0 24%,transparent 70%)!important;box-shadow:0 0 16px rgba(255,110,50,.75),0 0 34px rgba(255,45,35,.4)!important}
 .bullet.vulcan{width:48px;height:24px;margin-left:-15px;margin-top:-108px;background-image:var(--fx-bolt-vulcan)!important}
 .bullet.cannon{width:60px;height:30px;margin-left:-21px;margin-top:-111px;background-image:var(--fx-bolt-cannon)!important}
 
-/* --- チャージ中の矢印先端オーブ（性能用スタイルの display:none を上書き） --- */
-.arrow.charging:before,.arrow.ready:before{
-  content:"";display:block!important;position:absolute;border:0!important;border-radius:50%;
-  background:radial-gradient(circle at 38% 34%,#fff 0 18%,#bdf3ff 34%,#45d9ff 62%,rgba(20,140,255,.25) 82%,transparent 100%);
-  box-shadow:0 0 14px rgba(60,200,255,.85)!important;
+/* --- バスター芯の脈動・チャージ弾の放電リング（transform/opacityのみ） --- */
+.busterProjectile.normal::before,.bullet.normal::before{
+  content:"";position:absolute;inset:27% 26% 27% 54%;border-radius:50%;
+  background:radial-gradient(ellipse at 60% 50%,#fff 0 34%,rgba(190,246,255,.85) 62%,transparent 100%);
+  animation:busterCorePulse .16s ease-in-out infinite alternate;
 }
-.arrow.charging:before{width:36px;height:32px;right:-24px;top:-14px}
-.arrow.ready:before{width:48px;height:43px;right:-30px;top:-20px;background:radial-gradient(circle at 38% 34%,#fff 0 16%,#ffe3c2 32%,#ff7a4d 58%,#ff2e2e 80%,rgba(255,40,40,.15) 100%);box-shadow:0 0 18px rgba(255,70,50,.9)!important}
+.busterProjectile.charged::before,.bullet.charged::before{ /* 放電リング */
+  content:"";position:absolute;inset:2% 14%;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,transparent 0 13deg,rgba(255,224,170,.9) 15deg 19deg,transparent 21deg 38deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 60%,#000 67%,#000 88%,transparent 97%);
+  mask:radial-gradient(closest-side,transparent 60%,#000 67%,#000 88%,transparent 97%);
+  opacity:.55;animation:chargeRingSpin .5s linear infinite;
+}
+.busterProjectile.charged::after,.bullet.charged::after{ /* 白熱芯の脈動 */
+  content:"";position:absolute;inset:24% 24% 24% 50%;border-radius:50%;
+  background:radial-gradient(ellipse at 60% 50%,#fff 0 36%,rgba(255,232,190,.9) 64%,transparent 100%);
+  animation:busterCorePulse .2s ease-in-out infinite alternate;
+}
+@keyframes busterCorePulse{from{opacity:.72;transform:scale(.86)}to{opacity:1;transform:scale(1.12)}}
+@keyframes chargeRingSpin{to{transform:rotate(360deg)}}
+
+/* --- チャージ中オーブ: 矢印疑似要素は使わず、buster-projectile-layer.js の #chargeOrb を胸の高さへ置く --- */
+.arrow.charging:before,.arrow.ready:before{content:none!important;display:none!important}
+#chargeOrb{
+  position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;
+  pointer-events:none;will-change:transform,opacity;z-index:7;
+}
+#chargeOrb .chargeOrbCore{
+  position:absolute;inset:14%;border-radius:50%;
+  background:
+    radial-gradient(circle at 42% 38%,#fff 0 16%,#dffaff 30%,transparent 52%),
+    radial-gradient(circle at 50% 50%,#bdf3ff 0 30%,#45d9ff 58%,rgba(20,140,255,.35) 80%,transparent 100%);
+  box-shadow:0 0 16px rgba(60,200,255,.85),0 0 34px rgba(30,140,255,.4);
+  animation:chargeOrbPulse .34s ease-in-out infinite alternate;
+}
+#chargeOrb.ready .chargeOrbCore{
+  inset:4%;
+  background:
+    radial-gradient(circle at 42% 38%,#fff 0 15%,#fff0d6 29%,transparent 50%),
+    radial-gradient(circle at 50% 50%,#ffe3c2 0 28%,#ff7a4d 56%,#ff2e2e 78%,rgba(255,40,40,.18) 100%);
+  box-shadow:0 0 20px rgba(255,70,50,.9),0 0 44px rgba(255,45,35,.45);
+  animation-duration:.2s;
+}
+#chargeOrb.ready .chargeOrbCore::after{ /* 完了時の放電リング */
+  content:"";position:absolute;inset:-16%;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,transparent 0 13deg,rgba(255,224,170,.9) 15deg 19deg,transparent 21deg 38deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 62%,#000 69%,#000 88%,transparent 97%);
+  mask:radial-gradient(closest-side,transparent 62%,#000 69%,#000 88%,transparent 97%);
+  opacity:.6;animation:chargeRingSpin .45s linear infinite;
+}
+@keyframes chargeOrbPulse{from{opacity:.82;transform:scale(.9)}to{opacity:1;transform:scale(1.08)}}
 
 /* --- 斬撃フォールバック（通常は sword-effect-direct.js が同素材をCanvasへ事前描画） --- */
 .slash{border:0;background:var(--fx-slash) center/contain no-repeat}

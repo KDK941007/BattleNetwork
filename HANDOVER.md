@@ -140,3 +140,11 @@
 - 枠の正体: healPulse（円形、recovery-effect.jsが非表示）ではなく、recovery-effect.js のプレイヤーフラッシュ。`.player.recoverySparkGlow::after` が矩形のプレイヤー要素全体に緑の矩形オーバーレイ（inset -2px、背景＋inset box-shadow）を重ね、`recoveryPlayerFlash` の `box-shadow:0 0 0 4px` が要素輪郭に沿うリングを描いていたため四角く見えた。旧矩形キャラ時代の表現がスプライト化後も残っていたもの。
 - 対応: ::afterオーバーレイとrecoveryPlayerTintを削除し、recoveryPlayerFlashからbox-shadowを除去（filterの明滅のみ維持）。緑粒子（recoverySparkParticle）と発光は維持。index.html recovery-effect.js v6、SWキャッシュv247。
 - 保留: 実機確認。
+
+## 2026-12-27 バスターのグラデーション品質向上とチャージオーブ高さ修正（SW v248、未push）
+
+- ユーザー指示: ロックバスター（通常・チャージ）を今のグラデーションの感じのままクオリティを上げる／チャージ中のイラストが地面の位置になっている。
+- バスター: 生成素材・アニメ風は不評のためグラデーション方向性は維持し多層化（白熱芯→内側発光→外側発光→主尾＋上下の細尾）。表示サイズを通常34x16→52x26px、チャージ58x28→84x44pxへ拡大（中心は胸130pxのまま、scene側マージン再計算: normal margin-left -17px/margin-top -109px、charged -33px/-118px）。芯の脈動（busterCorePulse）とチャージ弾の放電リング回転（chargeRingSpin、repeating-conic-gradient＋mask）を疑似要素で追加。アニメーションはtransform/opacityのみ。buster-projectile-layer.js と css/attack-effects.css のscene側 .bullet.normal/.charged を同仕様に統一。
+- チャージオーブ: 矢印疑似要素は矢印の回転に引きずられ足元位置だったため廃止（CSSで非表示化）。buster-projectile-layer.js が #chargeOrb 要素を生成し、矢印のtransform（translate/rotate）とcharging/readyクラスを読んで、胸の高さ（地面から130px）＋向き方向へ46px寄せた位置へ毎フレーム配置。チャージ中=青系・完了=橙赤系＋放電リング、脈動アニメーション付き。判定は未変更。
+- index.html attack-effects.css v6 / buster-projectile-layer.js v89、SWキャッシュv248。
+- 保留: 実機での見え方確認（サイズ感・脈動・オーブ位置）。攻撃モーションは動画生成上限リセット2026-12-29 16:59 JST後。

@@ -20,10 +20,18 @@
   // （bd1effd、白い芯＋色面＋尾）へ復帰。素材は右向きで update() の rotate で進行方向へ向ける。
   // 判定・弾速は未変更。
   const sprite=varName=>`var(${varName}) center/contain no-repeat`;
-  const orb=(core,mid,edge)=>`radial-gradient(ellipse 40% 60% at 76% 50%,#fff 0 24%,${core} 46%,transparent 70%),radial-gradient(ellipse at 56% 50%,${core} 0 30%,${mid} 60%,${edge} 88%,transparent 100%),linear-gradient(90deg,transparent 0 6%,${edge} 42%,transparent 78%)`;
+  // グラデーション多層化: 白熱芯→内側発光→外側発光→尾の光跡（主尾＋上下の細尾）。
+  const orb=(core,inner,mid,edge)=>[
+    `radial-gradient(ellipse 30% 46% at 80% 50%,#fff 0 22%,${core} 48%,transparent 72%)`,
+    `radial-gradient(ellipse 42% 62% at 70% 50%,${core} 0 26%,${inner} 58%,transparent 82%)`,
+    `radial-gradient(ellipse 58% 86% at 60% 50%,${inner} 0 30%,${mid} 62%,${edge} 88%,transparent 100%)`,
+    `radial-gradient(ellipse 54% 15% at 32% 50%,${edge} 0 30%,transparent 72%)`,
+    `radial-gradient(ellipse 44% 8% at 30% 34%,${mid} 0 24%,transparent 70%)`,
+    `radial-gradient(ellipse 44% 8% at 30% 66%,${mid} 0 24%,transparent 70%)`
+  ].join(',');
   const config=Object.freeze({
-    normal:Object.freeze({width:34,height:16,border:'0',radius:'50%',background:orb('#c9f6ff','#3fc9ff','rgba(20,120,255,.85)'),boxShadow:'0 0 8px rgba(70,205,255,.7)'}),
-    charged:Object.freeze({width:58,height:28,border:'0',radius:'50%',background:orb('#ffe9c9','#ff7a3c','rgba(230,30,30,.9)'),boxShadow:'0 0 14px rgba(255,80,50,.8)'}),
+    normal:Object.freeze({width:52,height:26,border:'0',radius:'50%',background:orb('#eafcff','#8fe9ff','#2fb9ff','rgba(16,110,255,.85)'),boxShadow:'0 0 10px rgba(70,205,255,.65),0 0 22px rgba(30,140,255,.35)'}),
+    charged:Object.freeze({width:84,height:44,border:'0',radius:'50%',background:orb('#fff6e0','#ffd166','#ff7a3c','rgba(225,25,25,.9)'),boxShadow:'0 0 16px rgba(255,110,50,.75),0 0 34px rgba(255,45,35,.4)'}),
     vulcan:Object.freeze({width:48,height:24,border:'0',background:sprite('--fx-bolt-vulcan')}),
     darkVulcan:Object.freeze({width:52,height:30,border:'0',background:sprite('--fx-bolt-dark')}),
     spread:Object.freeze({width:56,height:38,border:'0',background:sprite('--fx-bolt-spread')})
@@ -32,6 +40,29 @@
   const LEGACY_TRANSLATE_Y=34;
   // 発射高さ: ネクシア表示高約218px（136x1.6）の胸（上から約40%）= 地面から約130px。表示のみ、判定は未変更。
   const CHEST_HEIGHT_PX=130;
+  // チャージ中オーブ: 矢印（回転する・足元位置）の疑似要素だと方向で位置が回ってしまうため、
+  // 別要素としてネクシアの胸の高さ（地面からCHEST_HEIGHT_PX）へ置き、向き方向へ少し寄せる。表示のみ。
+  const arrowEl=document.getElementById('arrow');
+  const chargeOrb=document.createElement('div');
+  chargeOrb.id='chargeOrb';
+  chargeOrb.innerHTML='<div class="chargeOrbCore"></div>';
+  chargeOrb.style.opacity='0';
+  layer.appendChild(chargeOrb);
+  function syncChargeOrb(){
+    if(!arrowEl)return;
+    const charging=arrowEl.classList.contains('charging');
+    const ready=arrowEl.classList.contains('ready');
+    if(!charging&&!ready){if(chargeOrb.style.opacity!=='0')chargeOrb.style.opacity='0';return}
+    const m=/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)\s*rotate\((-?[\d.]+)deg\)/.exec(arrowEl.style.transform||'');
+    if(!m)return;
+    const tx=parseFloat(m[1]),ty=parseFloat(m[2]),ang=parseFloat(m[3])*Math.PI/180;
+    // 矢印translateは (pp.x, pp.y-36)。地面=ty+36、胸=地面-CHEST_HEIGHT_PX。
+    const cx=tx+Math.cos(ang)*46;
+    const cy=ty+36-CHEST_HEIGHT_PX+Math.sin(ang)*23;
+    chargeOrb.className=ready?'ready':'charging';
+    chargeOrb.style.opacity='1';
+    chargeOrb.style.transform=`translate3d(${cx}px,${cy}px,0)`;
+  }
   const DARK_VULCAN_ID=window.BattleNetworkDarkVulcanMaster?.CHIP_ID||'CHIP_DARK_VULCAN';
   const DARK_VULCAN_SHOTS=24;
   const vulcanPool=[];
@@ -56,6 +87,7 @@
       layer.style.transform=next;
       lastSceneTransform=next;
     }
+    syncChargeOrb();
     requestAnimationFrame(syncTransform);
   }
 
