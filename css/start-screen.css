@@ -1,0 +1,45 @@
+/* スタート画面・セーブデータ選択・プラグイン演出。アニメーションはtransform/opacityのみ */
+.startScreen{position:absolute;inset:0;z-index:300;display:none;overflow:hidden;color:#eafaff;
+ background:radial-gradient(ellipse at 50% 120%,rgba(38,140,190,.55),transparent 60%),
+ linear-gradient(180deg,#04101d 0%,#07263c 55%,#0a3a56 100%)}
+.startScreen.open{display:block}
+.startScreen::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+ background:repeating-linear-gradient(90deg,rgba(83,194,222,.25) 0 1px,transparent 1px 72px),
+ repeating-linear-gradient(0deg,rgba(83,194,222,.18) 0 1px,transparent 1px 72px)}
+.startView{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box}
+.startView[hidden]{display:none}
+.startEyebrow{letter-spacing:.5em;font-size:12px;font-weight:900;color:#8ce6ff}
+.startLogo{margin:0;font-size:min(11vw,72px);line-height:1;font-weight:1000;font-style:italic;color:#fff;
+ text-shadow:0 0 18px rgba(80,217,255,.9),0 4px 0 #0b4a6b}
+.startLogo span{color:#ffd55a;text-shadow:0 0 18px rgba(255,213,90,.8),0 4px 0 #6b4a0b}
+.startSub{font-weight:800;color:#bff1ff}
+.startTap{margin-top:18px;padding:8px 28px;border:2px solid #8ce6ff;border-radius:999px;font-weight:1000;
+ background:rgba(5,24,34,.7);animation:startTapBlink 1.1s ease-in-out infinite alternate}
+@keyframes startTapBlink{from{opacity:.35}to{opacity:1}}
+.startSlotHead{width:min(860px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.startSlotTitle{font-size:20px;font-weight:1000;letter-spacing:.08em}
+.startBackBtn{min-height:36px;padding:0 18px;border:1px solid rgba(140,236,255,.7);border-radius:8px;
+ background:rgba(5,24,34,.85);color:#eafaff;font-weight:900}
+.startSlots{width:min(860px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.startSlotCard{position:relative}
+.startSlotMain{width:100%;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+ padding:14px 10px;border:2px solid rgba(140,236,255,.65);border-radius:14px;color:#eafaff;
+ background:linear-gradient(180deg,rgba(20,80,107,.92),rgba(8,38,56,.95));font-weight:900}
+.startSlotCard.empty .startSlotMain{border-style:dashed;opacity:.85}
+.startSlotNo{letter-spacing:.3em;font-size:11px;color:#8ce6ff}
+.startSlotMain strong{font-size:22px}
+.startSlotEmpty{color:#9fc6d8}
+.startSlotMeta{font-size:12px;color:#bff1ff}
+.startSlotAction{margin-top:6px;padding:4px 14px;border-radius:999px;background:#59400c;border:1px solid #ffe27a;color:#fff7c9;font-size:13px}
+.startSlotDelete{position:absolute;right:8px;top:8px;padding:4px 10px;border:1px solid rgba(255,170,168,.7);
+ border-radius:8px;background:rgba(60,10,14,.85);color:#ffccc9;font-size:12px;font-weight:900}
+.startSlotNote{min-height:20px;font-weight:800;color:#bff1ff}
+.pluginRing{position:absolute;left:50%;top:50%;width:120px;height:120px;border:4px solid #8ce6ff;border-radius:50%;
+ transform:translate(-50%,-50%);animation:pluginRing 1.2s ease-out infinite}
+.pluginRing.delay{animation-delay:.45s;border-color:#ffd55a}
+@keyframes pluginRing{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(-50%,-50%) scale(4.2);opacity:0}}
+.pluginText{position:relative;font-size:min(9vw,56px);font-weight:1000;font-style:italic;color:#fff;text-align:center;
+ text-shadow:0 0 22px rgba(80,217,255,.95);animation:pluginTextIn .5s ease-out}
+.pluginText small{display:block;margin-top:8px;font-size:16px;font-style:normal;color:#bff1ff}
+@keyframes pluginTextIn{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+.startPluginView{background:radial-gradient(circle at 50% 50%,rgba(190,245,255,.85),rgba(38,140,190,.35) 45%,transparent 75%)}

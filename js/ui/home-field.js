@@ -1,4 +1,4 @@
-(()=>{ // 通常フィールド（ホーム）: スタート画面（ミッション選択）から入る先。正式仕様は未確定（HANDOVER.md参照）
+(()=>{ // 通常フィールド（ホーム）: スタート画面→セーブ選択→プラグインで入る先。正式仕様は未確定（HANDOVER.md参照）
 const battle=document.getElementById('battle');if(!battle)return;
 // 投影・倍率・タイル寸法・ネクシア表示サイズはバトルと共通のfield-view.jsを使う。
 // 数値を変える場合はバトル側を正としてfield-view.jsを変更し、両画面へ反映する。
@@ -15,7 +15,8 @@ const zoom=VIEW.getEffectiveZoom;
 const SPOTS=[
  {id:'shop',label:'ショップ（仮）',icon:'店',x:1008,y:1008,action:'調べる（仮）',toast:'ショップは未実装です（仮表示）'},
  {id:'mission',label:'ミッション受注（仮）',icon:'任',x:2592,y:1008,action:'調べる（仮）',toast:'ミッション受注は未実装です（仮表示）'},
- {id:'gate',label:'バトルへ（仮）',icon:'戦',x:1800,y:2736,action:'バトルへ',toast:null}
+ {id:'save',label:'セーブ',icon:'記',x:1800,y:900,action:'セーブする',toast:null},
+ {id:'gate',label:'バトルへ（仮）',icon:'戦',x:1800,y:2736,action:'ミッション選択',toast:null}
 ];
 const NEAR_RADIUS=280;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -88,7 +89,7 @@ function applyActLayout(){
 }
 
 const s={open:false,fromMissionSelect:false,x:WORLD/2,y:WORLD/2,ix:0,iy:0,dx:0,dy:1,
- phase:0,curDir:null,lastKey:'',near:null,last:0,raf:0,toastTimer:0,bHeld:false,mode:''};
+ phase:0,curDir:null,lastKey:'',near:null,last:0,raf:0,toastTimer:0,bHeld:false,mode:'',missionSelectOpen:false};
 let viewW=0,viewH=0,joyId=null,joyRect=null;
 const keys=new Set();
 
@@ -130,7 +131,7 @@ function tick(t){
  if(!s.open)return;
  s.raf=requestAnimationFrame(tick);
  const dt=Math.min(.05,Math.max(0,(t-s.last)/1000));s.last=t;
- if(settingsOpen())return; // 設定画面表示中は移動を止める
+ if(settingsOpen()||s.missionSelectOpen||window.BattleNetworkStartScreen?.isOpen?.())return; // 設定・ミッション選択・セーブ画面表示中は移動を止める
  let ix=s.ix,iy=s.iy;
  if(keys.size){let kx=0,ky=0;
   if(keys.has('left'))kx-=1;if(keys.has('right'))kx+=1;
@@ -157,12 +158,15 @@ function showToast(text){
 }
 function missionOverlay(){return document.getElementById('missionSelectOverlay')}
 function waveStatus(){return window.BattleNetworkWave?.getSnapshot?.().status}
-function open(fromMissionSelect=false){
+function open(fromMissionSelect=false,position=null){
  if(s.open)return;
+ if(position&&Number.isFinite(position.x)&&Number.isFinite(position.y)){
+  s.x=clamp(position.x,0,WORLD);s.y=clamp(position.y,0,WORLD);
+ }
  // バトル側は既存の遷移用APIで一時停止する（弾消去を伴う。正式導線は未確定）
  if(window.BattleNetworkPlayer?.pauseForWaveTransition?.()===false)return;
  s.open=true;s.fromMissionSelect=fromMissionSelect;s.ix=s.iy=0;keys.clear();setBHeld(false);
- // スタート画面（ミッション選択、z-index 180）が通常フィールドを覆うため、表示中は隠す
+ // MISSION SELECT（z-index 180）はバトル地点から開く時以外、通常フィールド表示中は隠す
  const overlay=missionOverlay();if(overlay)overlay.hidden=true;
  root.classList.add('open');measure();applyActLayout();render(false,false);updateNear();
  s.last=performance.now();s.raf=requestAnimationFrame(tick);
@@ -172,16 +176,14 @@ function close(startMission=false){
  const fromMissionSelect=s.fromMissionSelect;
  s.open=false;s.fromMissionSelect=false;cancelAnimationFrame(s.raf);joyReset();keys.clear();setBHeld(false);
  root.classList.remove('open');prompt.classList.remove('show');toast.classList.remove('show');
- if(startMission&&fromMissionSelect){
-  // スタート画面から入った場合は、バトル地点でミッションを開始する
+ if(startMission){
   void window.BattleNetworkWave?.startMission1?.();
   return;
  }
- // ミッション選択・クリア画面の状態ではバトルを再開せず、スタート画面表示へ戻す
+ // ミッション未開始・クリア状態ではバトルを再開しない。MISSION SELECTは起動時・復帰時に出さない
  const status=waveStatus();
  if(status==='MISSION_SELECT'||status==='MISSION_CLEAR'){
-  const overlay=missionOverlay();
-  if(overlay&&status==='MISSION_SELECT')overlay.hidden=false;
+  const overlay=missionOverlay();if(overlay)overlay.hidden=true;
   window.BattleNetworkPlayer?.pauseForWaveTransition?.();
  }else{
   window.BattleNetworkPlayer?.resumeAfterWaveTransition?.();
@@ -214,23 +216,56 @@ function setBHeld(held){
  el.addEventListener('pointercancel',up);
  el.addEventListener('lostpointercapture',up);
 });
+function openMissionSelect(){
+ const overlay=missionOverlay();
+ if(!overlay){showToast('ミッション選択を開けません');return}
+ s.missionSelectOpen=true;overlay.hidden=false;
+}
+function closeMissionSelect(){
+ s.missionSelectOpen=false;
+ const overlay=missionOverlay();if(overlay)overlay.hidden=true;
+}
+function closeToBattle(){
+ // MISSION SELECTでミッションを選んだ時: 通常フィールドを閉じ、開始処理はwave-system側に任せる
+ s.open=false;s.missionSelectOpen=false;cancelAnimationFrame(s.raf);joyReset();keys.clear();setBHeld(false);
+ root.classList.remove('open');prompt.classList.remove('show');toast.classList.remove('show');
+ const overlay=missionOverlay();if(overlay)overlay.hidden=true;
+}
 promptBtn.addEventListener('pointerdown',e=>{e.preventDefault();
  if(!s.near)return;
- if(s.near.id==='gate')close(true);else showToast(s.near.toast)});
-// スタート画面（ミッション選択）のSTARTから入る先は通常フィールドにする。
-// wave-system.jsが後から生成する画面のため、出現を待って捕捉段階で横取りする
+ if(s.near.id==='gate')openMissionSelect();
+ else if(s.near.id==='save'){
+  if(!window.BattleNetworkStartScreen?.openSaveMenu)showToast('セーブ画面を開けません');
+  else void window.BattleNetworkStartScreen.openSaveMenu();
+ }
+ else showToast(s.near.toast)});
+// MISSION SELECTは通常フィールドのバトル地点から開く。キャンセルで通常フィールドへ戻る。
+// ミッションクリア・中断後は通常フィールドへ戻す（起動時にMISSION SELECTは出さない）
 (function hookMissionSelect(){
  let tries=0;
  const timer=setInterval(()=>{
   const overlay=missionOverlay();
   if(overlay){
    clearInterval(timer);
+   const panel=overlay.querySelector('.missionSelectPanel');
+   if(panel&&!overlay.querySelector('.missionSelectCancel')){
+    const cancel=document.createElement('button');
+    cancel.type='button';cancel.className='missionSelectCancel';cancel.textContent='もどる';
+    cancel.style.cssText='margin-top:12px;min-height:38px;padding:0 22px;border:1px solid rgba(140,236,255,.7);border-radius:8px;background:rgba(5,24,34,.85);color:#eafaff;font-weight:900;position:relative;z-index:1';
+    cancel.addEventListener('click',()=>closeMissionSelect());
+    panel.appendChild(cancel);
+   }
    overlay.addEventListener('click',e=>{
-    if(e.target.closest?.('#missionSelectMission1')){
-     e.preventDefault();e.stopPropagation();
-     open(true);
-    }
+    if(e.target.closest?.('#missionSelectMission1')&&s.open)closeToBattle();
    },true);
+   document.getElementById('missionClearReturn')?.addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();
+    window.BattleNetworkWave?.returnToMissionSelect?.();
+    open(false);
+   },true);
+   document.getElementById('missionAbortConfirm')?.addEventListener('click',()=>{
+    setTimeout(()=>{if(!s.open)open(false)},0);
+   });
   }else if(++tries>100)clearInterval(timer);
  },100);
 })();
@@ -256,7 +291,7 @@ promptBtn.addEventListener('pointerdown',e=>{e.preventDefault();
  },true);
 })();
 // 設定画面を閉じたときにバトル側が再開してしまうため、通常フィールド表示中は再び一時停止する。
-// スタート画面が再表示された場合も、通常フィールド表示中は隠し直す
+// MISSION SELECTが再表示された場合も、バトル地点から開いた時以外は隠し直す
 (function watchOverlays(){
  const settings=document.getElementById('settingsModal');
  if(settings&&typeof MutationObserver==='function'){
@@ -272,7 +307,7 @@ promptBtn.addEventListener('pointerdown',e=>{e.preventDefault();
    clearInterval(timer);
    if(typeof MutationObserver==='function'){
     new MutationObserver(()=>{
-     if(s.open&&!overlay.hidden)overlay.hidden=true;
+     if(s.open&&!s.missionSelectOpen&&!overlay.hidden)overlay.hidden=true;
     }).observe(overlay,{attributes:true,attributeFilter:['hidden']});
    }
   }else if(++overlayTries>100)clearInterval(timer);
@@ -286,5 +321,5 @@ window.addEventListener('keyup',e=>{
  if(e.key==='b'||e.key==='B'){setBHeld(false);return}
  const k=KEYMAP[e.key];if(k)keys.delete(k)});
 window.addEventListener('resize',()=>{if(s.open)measure()});
-window.BattleNetworkHomeField=Object.freeze({open:()=>open(false),close:()=>close(false),isOpen:()=>s.open});
+window.BattleNetworkHomeField=Object.freeze({open:()=>open(false),openAt:position=>open(false,position),close:()=>close(false),isOpen:()=>s.open,getPosition:()=>Object.freeze({x:s.x,y:s.y})});
 })();
