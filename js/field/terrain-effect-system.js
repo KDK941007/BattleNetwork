@@ -1,5 +1,5 @@
 (()=>{
-  // 特殊マスの床効果（2026-12-27 実装）。数値はすべて仮値であり正式仕様ではない。
+  // 特殊マスの床効果（2026-12-27 実装）。マグマ以外は仮値であり正式仕様ではない。
   // 判定は所属マス（足元中央点）基準。ダメージはプレイヤー・敵の両方に適用し、
   // 移動速度倍率と氷の滑りは現状プレイヤーのみに適用する（敵移動への適用は未接続）。
   const FIELD=window.BattleNetworkField;
@@ -10,8 +10,9 @@
     [T.NORMAL]:Object.freeze({speedMultiplier:1}),
     // 仮値: 1.0秒ごとに2ダメージ
     [T.POISON]:Object.freeze({speedMultiplier:1,damage:2,damageIntervalSeconds:1.0}),
-    // 仮値: 0.5秒ごとに4ダメージ（毒より大きい）。属性弱点等は未実装
-    [T.MAGMA]:Object.freeze({speedMultiplier:1,damage:4,damageIntervalSeconds:0.5}),
+    // ユーザー確定仕様（2026-12-27、原作準拠）: 乗ると50ダメージを受け、そのマスは
+    // ノーマルパネルになる（一度きり）。属性弱点等は未実装
+    [T.MAGMA]:Object.freeze({speedMultiplier:1,damage:50,consumeToTerrain:T.NORMAL}),
     // 穴は侵入不可（既存の移動衝突・trackOccupant が担当）。復活ありは field-grid の
     // 復活タイマー（仮値10秒、残り2秒で点滅）で通常マスへ戻る
     [T.HOLE]:Object.freeze({speedMultiplier:1}),
@@ -75,6 +76,15 @@
     const effect=effectOf(terrain);
     if(!effect.damage){
       damageTimers.delete(occupantKey);
+      return;
+    }
+    if(effect.consumeToTerrain){
+      // 一度きりの床効果: ダメージを与えてそのマスを別地形へ変える。
+      // ダメージ後に地形を変える。処理は同期的なので、同一フレームに
+      // 同じマスへ乗っている他の占有者へ二重に発動しない
+      damageTimers.delete(occupantKey);
+      applyFloorDamage(occupantKey,terrain,effect.damage);
+      FIELD.setTerrain(tile.row,tile.col,effect.consumeToTerrain);
       return;
     }
     let entry=damageTimers.get(occupantKey);
