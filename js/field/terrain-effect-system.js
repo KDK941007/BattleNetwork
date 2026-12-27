@@ -47,6 +47,8 @@
     if(document.getElementById('battle')?.classList.contains('editMode'))return false;
     if(window.BattleNetworkAreaSteal?.isActive?.()===true)return false;
     if(window.BattleNetworkPlayer?.isDefeated?.()===true)return false;
+    // テスト設定・ウェーブクリア待ち等のプレイヤー停止中もバトル時間は進まない
+    if(window.BattleNetworkPlayer?.isPaused?.()===true)return false;
     return true;
   }
 

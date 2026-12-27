@@ -447,3 +447,13 @@
 - バージョン: terrain-effect-system.js v1（新規）、field-grid.js v44、game.js v118、SWキャッシュ v272。
 - 検証: JS構文OK（変更ファイル＋sw.js）、ローカルHTTPで対象5ファイル200。ヘッドレスChromium（852×393）で実測: 毒1.0秒でHP100→98、マグマ0.5秒で98→94、敵を毒マスに置き2.0秒でHP50→46、水0.55/砂0.75/草1.0倍、氷slippery・応答率2.2、ひび割れから離れるとHOLE/RESTORABLE化、穴（復活なし・ありとも）へテレポート不可。実機確認は未実施。pushはしていない。
 - 未確定事項: 全数値の正式化、草の効果（炎系被ダメージ等）、マグマの属性弱点、床ダメージと無敵時間・のけぞり・ココロの関係、敵移動への速度倍率・滑り適用、ダッシュへの地形影響、復活時間、正式なステージ配置（現在は2×2確認用仮配置のまま）。
+
+## 2026-12-27 朝の監査: 起動例外の解消と床効果の欠陥2件修正（未push）
+
+- 起動例外（既存の別件として記録されていたもの）: `index.html` が `enemy1-pattern-test-ui.js?v=5` を enemy1-runtime なしで直接読み込み起動時に例外、さらに `hitbox-debug-ui.js?v=2` も依存不足で無言returnする死に読み込みだった。wave-system.js の動的読み込み（enemy1-runtime v151 → enemy1-pattern-test-ui v160 / hitbox-debug-ui v5）が正規経路のため、index.html の2タグを削除して単一経路化（二重読み込み・版ずれ解消）。DOM上のテスト設定・hitboxレイヤーは各1個のまま。
+- 床効果の欠陥1（再現・修正済み）: プレイヤー停止中（テスト設定を開いた時、ウェーブクリア待ち等 `pauseForWaveTransition` 中）も毒・マグマのダメージが進んでいた。マグマ上で停止1.3秒でHP98→90を実測。`BattleNetworkPlayer.isPaused` を公開し、terrain-effect-system の「バトル時間が進んでいる」判定に追加。修正後は停止中98→98、再開後94と正常に再開。
+- 床効果の欠陥2（再現・修正済み）: 速度状態 vx/vy が停止・遷移時に残り、入力なしで再開後に滑り出した（氷で加速→停止→再開で9.33ワールド単位のドリフトを実測）。`pauseForWaveTransition` / `setDefeated` / ダッシュ開始 / `setWaveStartPosition` / `teleportToTile` で vx/vy を0化。修正後ドリフト0。CUSTOM中・被弾硬直中の慣性保持は従来どおり（仕様未確定のため変更なし）。
+- 欠陥なしを確認: CUSTOM中の床ダメージ停止（毒上1.3秒でHP不変）、プレイヤーの床ダメージ死で撃破フロー発火（defeatNotice表示・defeatedクラス）、敵の床ダメージ死でウェーブクリア→報酬（REWARD遷移・pendingRewardCount 1）、ダメージタイマーは離脱・地形切替・敵消滅で破棄、穴は侵入不可のため復活時に占有者なし、ダッシュも trackOccupant 判定で穴へ入れない。仮値は変更なし。
+- バージョン: game.js v119、terrain-effect-system.js v2、SWキャッシュ v273。
+- 検証: JS構文OK（game.js / terrain-effect-system.js / sw.js）、ローカルHTTPで対象7ファイル200。ヘッドレスChromium 852×393（新規プロファイル）で起動例外0、スタート画面→スロット→通常フィールド→MISSION SELECT→CUSTOM→OK→ACTIVE の実経路、毒100→98、水0.55/砂0.75/草1.0倍、氷slippery・応答率2.2、上記欠陥2件の修正後再測、スクリーンショット目視（水マス上のプレイヤー、テスト設定ボタン1個）。外部フォント取得失敗は検証環境のネットワーク制約で無関係。実機確認は未実施。
+- 状態: ローカルのみ、未push。push範囲は index.html / js/game.js / js/field/terrain-effect-system.js / sw.js / HANDOVER.md の5ファイル。
