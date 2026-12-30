@@ -610,3 +610,15 @@
 ### 2026-12-30 22:45 JST ユーザー決定（攻撃+45°）
 - 攻撃+45°は判定保留のまま不採用方向とし、動画生成の週間上限リセット後に、砲口が胸の高さのアンカーを作り直して再生成する（選択肢a）。
 - 以後の動画生成作業は1アクションずつ対応する（ユーザー方針 2026-12-30 22:43 JST）。
+
+## 2026-12-31 フルシンクロ描画修正（四角い枠の発光・リング位置、未push）
+
+- ユーザー指摘（実機スクリーンショット）: フルシンクロ時にキャラが発光しておらず四角い枠が発光している、リングの位置が低い。
+- 原因: `css/full-synchro.css` の `.player.fullSynchro` が旧矩形キャラ時代の `box-shadow`（要素の矩形枠に沿う発光）のままで、スプライト化後も四角い枠が光っていた。リングは中心が足元（地面点）付近にあり、前弧が足より下へ沈んでいた。
+- 修正:
+  - フルシンクロ発光を `box-shadow:none`＋スプライトのアルファ形状に沿う静的 `drop-shadow` 2層（シアン）＋brightness/saturateへ変更（ダッシュ時も同様）。アニメーションするfilterは使わない（性能規約）。
+  - リング中心を top 55%→44% へ上げ（地面点から約53px上＝脚周り）、前後レイヤーのclip分割も中心に合わせて調整（back 45%→61%、front 55%→49%）。
+  - 同種の旧矩形表現を合わせて修正: 怒り（`css/anger.css`、背景グラデーション＋box-shadowでスプライトが矩形化していた）→赤いdrop-shadow発光へ。麻痺（`css/status-effects.css`、プレイヤー背景グラデーション／敵の黄色背景＋box-shadow）→プレイヤーは黄色drop-shadow発光、敵は背景・枠発光を除去し既存filterの色味のみへ。
+  - バージョン: full-synchro.css v13→v14、anger.css v1→v2、status-effects.css v3→v4、SWキャッシュ v282→v283。
+- 検証: ヘッドレスChromium（852x393）でミッション開始→ココロ値255でフルシンクロ化し撮影（`~/workspace/goals/battlenetwork-3d/files/field-proof/fullsynchro_fix_check.png`／拡大 `fullsynchro_fix_crop.png`）。四角い枠の発光が消えキャラ輪郭に沿って発光すること、リング前弧が足元・後弧が脚周りに来ることを目視確認。computed styleでも box-shadow:none・drop-shadow適用を確認。実機確認は未実施。
+- 残件: 実機確認（発光の強さ・リング高さの適否）、pushはユーザー指示待ち。

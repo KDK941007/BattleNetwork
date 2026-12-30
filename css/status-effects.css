@@ -1,9 +1,9 @@
 /* Status-scoped paint only: no timers, layout reads, or per-frame DOM work.
    Removing statusParalyzed removes both generated layers and restores the body. */
 .player.statusParalyzed:not(.defeated){
-  background:linear-gradient(165deg,#ffffd5,#ffe45c 44%,#d99b19);
-  border-color:#fff6af;
-  box-shadow:0 0 9px rgba(255,221,66,.75),inset 0 0 12px rgba(255,255,216,.65);
+  /* スプライト形状に沿う発光のみ（背景グラデーションは矩形化するため禁止） */
+  filter:brightness(1.3) sepia(.5) drop-shadow(0 0 6px rgba(255,221,66,.85));
+  box-shadow:none;
 }
 
 .player.statusParalyzed::before,
@@ -49,7 +49,8 @@
 
 /* Override the enemy's inline body paint only while paralysis is active. */
 .enemyPrototype.statusParalyzed:not(.defeated){
-  background-color:rgba(255,228,92,.55) !important;
-  border-color:#fff6af !important;
-  box-shadow:0 0 9px rgba(255,221,66,.75),inset 0 0 12px rgba(255,255,216,.65) !important;
+  /* 色味はenemy-sprite.cssのfilterに任せ、四角い背景・枠の発光は付けない */
+  background-color:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
 }
