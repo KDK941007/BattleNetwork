@@ -622,3 +622,11 @@
   - バージョン: full-synchro.css v13→v14、anger.css v1→v2、status-effects.css v3→v4、SWキャッシュ v282→v283。
 - 検証: ヘッドレスChromium（852x393）でミッション開始→ココロ値255でフルシンクロ化し撮影（`~/workspace/goals/battlenetwork-3d/files/field-proof/fullsynchro_fix_check.png`／拡大 `fullsynchro_fix_crop.png`）。四角い枠の発光が消えキャラ輪郭に沿って発光すること、リング前弧が足元・後弧が脚周りに来ることを目視確認。computed styleでも box-shadow:none・drop-shadow適用を確認。実機確認は未実施。
 - 残件: 実機確認（発光の強さ・リング高さの適否）、pushはユーザー指示待ち。
+
+## 2026-12-31 フルシンクロのリングつなぎ目修正（未push）
+
+- ユーザー指摘: フルシンクロのリングのつなぎ目が繋がっていない。訂正として、つなぎ目が離れたのはベースイラスト時代の設定ではなく、前回修正（リング中心を top 55%→44% へ上げた際の前後レイヤーclip調整）で生じたずれである。
+- 原因: 前回修正で back を `inset(0 -18% 61% -18%)`（表示は上39%まで）、front を `inset(49% -18% 0 -18%)`（表示は49%から）としてしまい、レイヤー高の39〜49%（10%分）がどちらにも描画されず、左右のつなぎ目に隙間ができていた。修正前は back 上55%／front 55%からで相補分割だったため繋がっていた。
+- 修正: リング中心 top:44% は維持したまま、分割を中心の水平線で相補に戻した。back `inset(0 -18% 56% -18%)`（上44%まで）、front `inset(44% -18% 0 -18%)`（44%から）。`css/full-synchro.css` に相補分割である旨のコメントを追加。バージョン: full-synchro.css v14→v15、SWキャッシュ v283→v284。
+- 検証: ヘッドレスChromium（852x393、deviceScaleFactor 2）でココロ値255にしフルシンクロ化、リングアニメーションを125ms時点で止めて撮影（`~/workspace/goals/battlenetwork-3d/files/field-proof/fullsynchro_seam_check.png`／拡大 `fullsynchro_seam_crop.png`）。左右とも前弧・後弧が1つの楕円として繋がって見えることを目視確認。computed styleでも back `inset(0px -18% 56%)`／front `inset(44% -18% 0px)` を確認。実機確認は未実施。
+- 残件: 実機確認、pushはユーザー指示待ち。
