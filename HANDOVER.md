@@ -466,3 +466,13 @@
 - 地形変更は `setTerrain` による currentTerrain のみで、baseTerrain（2×2確認用仮配置）は変えないため、Wave切替時の resetTerrain ではマグマに戻る。正式配置時の扱いは未確定。
 - バージョン: terrain-effect-system.js v3、SWキャッシュ v274。
 - 検証: JS構文OK（terrain-effect-system.js / sw.js）、ローカルHTTPで index.html / terrain-effect-system.js / sw.js すべて200。ヘッドレスChromium（852×393、CDP操作）で実測: プレイヤーをマグマ(3,7)へ移動→HP200→150、そのマスはNORMAL化、追加1.0秒でもHP不変（継続ダメージなし）。敵をマグマ上へスポーン→HP100→50、そのマスもNORMAL化。実機確認は未実施。pushはしていない。
+
+## 2026-12-30 南南東+67.5度を正面寄りで再生成・組み込み（未push）
+
+- ユーザー指示「今このチャットで南南東を再生成して」対応。2026-12-29夜の2テイク不合格（歩幅位相で横向き・胸エンブレム消失）と混雑6回・スケジュール生成制限を経て、チャット内で生成。2テイク生成し、向き固定が良い2本目を採用。
+- 生成元: `~/workspace/video-projects/f759ecd3-cdda-52d2-897e-05d7d48f4364/nexia_run_sse_loop.mp4`（720x1280、4.0秒、24fps、SHA-256 f24bd57cb7f9ade38ce4775a9241457f7e229992487e987f27fc6f204b07f0bc）。アンカー anchor_run_sse.png を開始＝終了キーフレームに指定。旧生成元（ba25d163.../nexia_run_front_right_strong_lean_loop_4s.mp4）は video16_sources_prev20261230.json に記録し保持。
+- 合格判定: 全フレームで正面寄り3/4を維持し両目が常時可視、横向きフレームなし。胸エンブレムは大半で可視だが腕振りピークの数フレームで拳に部分的に隠れる（旧テイクの「体が横向きになって消える」とは別）。+22.5/+67.5/+90比較シート（nexia-proof/sse_compare_22_67_90.png）で向きの段階が読めることを確認。
+- シート再構築: build_video16.py の PERIOD_OVERRIDE[67.5]=27（真の1サイクル約13.5フレームのため2サイクルを16フレームへ等間隔サンプリング）、DIR_AREA_SCALE[67.5]=1.073（平均アルファ面積を他方向並み約13,850pxへ一致。暫定0.95倍縮小は解除）。変更行は+67.5度と反転の112.5度のみ（他14行はピクセル一致を確認）。
+- 脚速度: シート内に2サイクル含むため DIR_SPEED のインデックス3・5を半分（1.08→0.54、1.04→0.52）にした（player-sprite.js / home-field.js 両方）。新ストライドでの脚先端速度は未計測のため、実機で他方向と統一感があるか要確認。
+- バージョン: player-sprite.css v13、player-sprite.js v16、home-field.js v8、SWキャッシュ v275。data URIは接頭辞確認＋デコード検証済み（走行シート WEBP 1728x2176 RGBA、待機シートは無変更）。
+- 残件: 実機確認（向きの区別・サイズ感・脚速度）。右下+45度両腕振り、東北東・北北東ねじれ、歩行・攻撃等のモーションは未着手。

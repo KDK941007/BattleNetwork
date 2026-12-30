@@ -5,7 +5,7 @@ const battle=document.getElementById('battle');if(!battle)return;
 const VIEW=window.BattleNetworkFieldView;if(!VIEW)return;
 const WORLD=VIEW.WORLD_SIZE,TILE=VIEW.TILE_SIZE,SW=VIEW.SCENE_WIDTH,SH=VIEW.SCENE_HEIGHT,DEAD=.12;
 const FRAMES=16,DIRS=16,STRIDE_PX=22,SPEED_SCALE=3.0,BASE_MOVE_SPEED=300;
-const DIR_SPEED=[0.36,0.59,0.86,1.08,1.5,1.04,0.85,0.58,0.36,0.57,0.57,1.0,0.75,0.99,0.57,0.57];
+const DIR_SPEED=[0.36,0.59,0.86,0.54,1.5,0.52,0.85,0.58,0.36,0.57,0.57,1.0,0.75,0.99,0.57,0.57];
 // 移動速度は仮値。正式な移動速度・ステータス連動は未確定
 // 通常は歩き（歩行モーション素材は未作成のため走行スプライトの脚速度を落として暫定表現）、B押下中は走り
 const WALK_SPEED=240,RUN_SPEED=450,WALK_PHASE_SCALE=SPEED_SCALE*.55;
