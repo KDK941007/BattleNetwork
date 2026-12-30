@@ -23,7 +23,7 @@
   }
   function getEnemyElement(enemyId){
     const id=Number(enemyId),enemies=ENEMY.getEnemies(),index=enemies.findIndex(enemy=>enemy.id===id);
-    return index>=0?document.querySelectorAll('.enemyPrototype')[index]||null:null;
+    return index>=0?document.querySelectorAll('.enemyPrototype:not([data-enemy-delete-clone])')[index]||null:null;
   }
   function syncVisual(enemyId,active){getEnemyElement(enemyId)?.classList.toggle('statusParalyzed',active===true)}
   function cleanupMissing(){for(const enemyId of [...paralysis.keys()])if(!ENEMY.getEnemy(enemyId))paralysis.delete(enemyId)}

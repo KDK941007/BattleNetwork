@@ -7,8 +7,12 @@ const WORLD=VIEW.WORLD_SIZE,TILE=VIEW.TILE_SIZE,SW=VIEW.SCENE_WIDTH,SH=VIEW.SCEN
 const FRAMES=16,DIRS=16,STRIDE_PX=22,SPEED_SCALE=3.0,BASE_MOVE_SPEED=300;
 const DIR_SPEED=[0.36,0.59,0.86,0.54,1.5,0.52,0.85,0.58,0.36,0.57,0.57,1.0,0.75,0.99,0.57,0.57];
 // 移動速度は仮値。正式な移動速度・ステータス連動は未確定
-// 通常は歩き（歩行モーション素材は未作成のため走行スプライトの脚速度を落として暫定表現）、B押下中は走り
-const WALK_SPEED=240,RUN_SPEED=450,WALK_PHASE_SCALE=SPEED_SCALE*.55;
+// 通常は歩き（歩行シート）、B押下中は走り（走行シート）。歩行は歩幅が短い分、距離あたりの
+// サイクル数が走行より多いため係数は1.2倍（暫定値、実機で歩幅感を見て調整）
+const WALK_SPEED=240,RUN_SPEED=450,WALK_PHASE_SCALE=SPEED_SCALE*1.2;
+// 歩行用方向別係数。初期値は走行DIR_SPEEDと同一（シート内2サイクルの方向は半分）。
+// 歩行の脚振り幅実測で必要なら分離調整する（実機確認待ち）
+const DIR_SPEED_WALK=[0.36, 0.59, 0.86, 0.54, 1.5, 0.52, 0.85, 0.58, 0.36, 0.57, 0.57, 1.0, 0.75, 0.99, 0.57, 0.57];
 // バトルの実効倍率は共通関数のgetEffectiveZoom()で取得する。
 // フィールド倍率とキャラ表示寸法の両方をこの倍率から決め、画面高比の固定値は使わない。
 const zoom=VIEW.getEffectiveZoom;
@@ -108,9 +112,10 @@ function render(moving,running){
  const sx=(p.x-camX)*z,sy=(p.y-camY)*z;
  playerEl.style.transform=`translate(${sx-pw/2}px,${sy-ph}px)`;
  const dir=dirIndex(s.dx,s.dy),frame=moving?Math.floor(s.phase)%FRAMES:0;
- const key=(moving?'run':'idle')+':'+dir+':'+frame;
+ const key=(moving?(running?'run':'walk'):'idle')+':'+dir+':'+frame;
  if(key!==s.lastKey){s.lastKey=key;
-  playerEl.classList.toggle('nexiaRunning',moving);
+  playerEl.classList.toggle('nexiaRunning',moving&&running);
+  playerEl.classList.toggle('nexiaWalking',moving&&!running);
   // シート内位置は%指定にし、実効倍率で決まる要素サイズへ自動追従させる
   playerEl.style.backgroundSize=moving?(FRAMES*100)+'% '+(DIRS*100)+'%':(DIRS*100)+'% 100%';
   playerEl.style.backgroundPosition=moving?`${frame/(FRAMES-1)*100}% ${dir/(DIRS-1)*100}%`:`${dir/(DIRS-1)*100}% 0%`;}
@@ -145,10 +150,9 @@ function tick(t){
   s.x=nx;s.y=ny;s.dx=ix/amt;s.dy=iy/amt;
   const ms=window.BattleNetworkPlayer?.getParameters?.().moveSpeed;
   const statScale=(Number.isFinite(ms)&&ms>0?ms:BASE_MOVE_SPEED)/BASE_MOVE_SPEED;
-  // 歩行モーション素材は未作成のため、通常時は脚速度を落として歩行風に暫定表現する
-  // （素材作成は動画生成上限リセット2026-12-29 16:59 JST後の残件）
   const phaseScale=running?SPEED_SCALE:WALK_PHASE_SCALE;
-  s.phase+=moved*DIR_SPEED[dirIndex(s.dx,s.dy)]*phaseScale*statScale/STRIDE_PX;
+  const dirSpeed=(running?DIR_SPEED:DIR_SPEED_WALK)[dirIndex(s.dx,s.dy)];
+  s.phase+=moved*dirSpeed*phaseScale*statScale/STRIDE_PX;
  }
  render(moving,running);updateNear();
 }

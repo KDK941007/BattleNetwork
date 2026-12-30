@@ -2,6 +2,7 @@
   const AI=window.BattleNetworkEnemyAI,FIELD=window.BattleNetworkField,VIEW=window.BattleNetworkFieldView,ENEMY=window.BattleNetworkEnemy,PLAYER=window.BattleNetworkPlayer,PLAYER_DAMAGE=window.BattleNetworkPlayerDamage,LAYER=window.BattleNetworkEnemyAttackLayer,RUNTIME=window.BattleNetworkEnemy1Runtime;
   if(!AI||!FIELD||!VIEW||!ENEMY||!PLAYER||!PLAYER_DAMAGE||!LAYER||!RUNTIME)throw new Error('BattleNetworkEnemy1Shockwave: required dependency is missing.');
   const BEHAVIOR_ID='ENEMY1_GROUND_SHOCKWAVE',DAMAGE=RUNTIME.getAttackDefaults().damage;
+  const attackStates=new Map(); // スプライト駆動（enemy-sprite.js）向け攻撃位相の公開
   const TEST_STATUS_MS=Number(PLAYER.HIT_STUN_MS)||300;
   // enemy-attack-layer renders this projectile as 28x14px with a 2px border
   // under the shared isometric projection. Convert that visible footprint
@@ -58,10 +59,11 @@
     }
     return nearest
   }
-  function findEnemyElement(enemyId){const enemies=ENEMY.getEnemies(),index=enemies.findIndex(enemy=>enemy.id===enemyId);return index>=0?document.querySelectorAll('.enemyPrototype')[index]||null:null}
+  function findEnemyElement(enemyId){const enemies=ENEMY.getEnemies(),index=enemies.findIndex(enemy=>enemy.id===enemyId);return index>=0?document.querySelectorAll('.enemyPrototype:not([data-enemy-delete-clone])')[index]||null:null}
   function createController({enemyId}){
     const telegraphEl=LAYER.createTelegraph(),projectileEl=LAYER.createProjectile(),enemyEl=findEnemyElement(enemyId);
-    let phase='IDLE',direction=null,projectile=null,fireAt=0,fullSyncAt=0,recoveryUntil=0,lastGlowMode='NONE',statusHitCount=0,telegraphX=null,telegraphY=null;
+    let phase='IDLE',direction=null,projectile=null,fireAt=0,fullSyncAt=0,recoveryUntil=0,lastGlowMode='NONE',statusHitCount=0,telegraphX=null,telegraphY=null,startedAt=0,firedAt=0,recoveryStartedAt=0;
+    function publishState(){attackStates.set(enemyId,Object.freeze({phase,startedAt,fireAt,firedAt,recoveryStartedAt,recoveryUntil,screenDx:direction?(direction.x-direction.y)*VIEW.PROJECTION_X:null}))}
     function nextStatusMode(){return 'FLINCH'}
     function testStatusInput(){return{hitStunMs:TEST_STATUS_MS,paralysisMs:0}}
     function setGlow(mode){
@@ -85,17 +87,17 @@
       LAYER.showTelegraph(telegraphEl,origin,end);
       telegraphX=enemy.x;telegraphY=enemy.y;
     }
-    function start(now){if(!canStart(now))return false;const enemy=ENEMY.getEnemy(enemyId),player=PLAYER.getPosition(),c=cfg();RUNTIME.clearActionChoice(enemyId,RUNTIME.ACTION.ATTACK);direction=unit(player.x-enemy.x,player.y-enemy.y);phase='TELEGRAPH';fireAt=now+c.telegraphMs;fullSyncAt=Math.max(now,fireAt-c.fullSyncWindowMs);RUNTIME.setAttackLocked(enemyId,true);updateTelegraphPosition(enemy);setGlow('TELEGRAPH');return true}
-    function fire(now){const enemy=ENEMY.getEnemy(enemyId);if(!enemy){cancel(now);return}LAYER.hideTelegraph(telegraphEl);telegraphX=null;telegraphY=null;setGlow('NONE');const origin={x:enemy.x,y:enemy.y},maxTravel=FIELD.toWorldDistance(cfg().projectileMaxRangeTiles);projectile={x:origin.x,y:origin.y,travel:0,maxTravel};phase='PROJECTILE';LAYER.showProjectile(projectileEl,projectile.x,projectile.y)}
-    function beginRecovery(now){LAYER.hideProjectile(projectileEl);projectile=null;phase='RECOVERY';recoveryUntil=now+cfg().recoveryMs}
-    function finishRecovery(now){phase='IDLE';direction=null;RUNTIME.setAttackLocked(enemyId,false);RUNTIME.setNextAttackAt(enemyId,now+cfg().cooldownMs)}
+    function start(now){if(!canStart(now))return false;const enemy=ENEMY.getEnemy(enemyId),player=PLAYER.getPosition(),c=cfg();RUNTIME.clearActionChoice(enemyId,RUNTIME.ACTION.ATTACK);direction=unit(player.x-enemy.x,player.y-enemy.y);phase='TELEGRAPH';startedAt=now;fireAt=now+c.telegraphMs;publishState();fullSyncAt=Math.max(now,fireAt-c.fullSyncWindowMs);RUNTIME.setAttackLocked(enemyId,true);updateTelegraphPosition(enemy);setGlow('TELEGRAPH');return true}
+    function fire(now){const enemy=ENEMY.getEnemy(enemyId);if(!enemy){cancel(now);return}LAYER.hideTelegraph(telegraphEl);telegraphX=null;telegraphY=null;setGlow('NONE');const origin={x:enemy.x,y:enemy.y},maxTravel=FIELD.toWorldDistance(cfg().projectileMaxRangeTiles);projectile={x:origin.x,y:origin.y,travel:0,maxTravel};phase='PROJECTILE';firedAt=now;publishState();LAYER.showProjectile(projectileEl,projectile.x,projectile.y)}
+    function beginRecovery(now){LAYER.hideProjectile(projectileEl);projectile=null;phase='RECOVERY';recoveryStartedAt=now;recoveryUntil=now+cfg().recoveryMs;publishState()}
+    function finishRecovery(now){phase='IDLE';direction=null;publishState();RUNTIME.setAttackLocked(enemyId,false);RUNTIME.setNextAttackAt(enemyId,now+cfg().cooldownMs)}
     function update(now,dt){if(phase==='TELEGRAPH'){const enemy=ENEMY.getEnemy(enemyId);if(!enemy||enemy.isDefeated){cancel(now);return}updateTelegraphPosition(enemy);setGlow(now>=fullSyncAt?'FULL_SYNC':'TELEGRAPH');if(now>=fireAt)fire(now);return}if(phase==='PROJECTILE'){const remaining=Math.max(0,projectile.maxTravel-projectile.travel),requestedStep=Math.min(cfg().projectileSpeed*dt,remaining),holeDistance=distanceToFirstHole({x:projectile.x,y:projectile.y},direction,requestedStep),blockedByHole=Number.isFinite(holeDistance)&&holeDistance<=requestedStep,step=Math.min(requestedStep,holeDistance);projectile.x+=direction.x*step;projectile.y+=direction.y*step;projectile.travel+=step;LAYER.updateProjectile(projectileEl,projectile.x,projectile.y);const reachedRange=projectile.travel>=projectile.maxTravel-1e-6;const mode=nextStatusMode(),status=testStatusInput(),hit=PLAYER_DAMAGE.resolvePointHit({x:projectile.x,y:projectile.y,damage:DAMAGE,sourceType:'ENEMY',sourceId:enemyId,attackId:BEHAVIOR_ID,...status});if(hit.hit){statusHitCount++;window.dispatchEvent(new CustomEvent('battlenetwork:angerstatustest',{detail:Object.freeze({mode,durationMs:TEST_STATUS_MS,enemyId})}))}const out=projectile.x<0||projectile.x>FIELD.WORLD_SIZE||projectile.y<0||projectile.y>FIELD.WORLD_SIZE;if(hit.hit||out||blockedByHole||reachedRange)beginRecovery(now);return}if(phase==='RECOVERY'&&now>=recoveryUntil)finishRecovery(now)}
-    function cancel(now=performance.now()){const wasBusy=phase!=='IDLE';hide();phase='IDLE';direction=null;projectile=null;RUNTIME.setAttackLocked(enemyId,false);if(wasBusy)RUNTIME.setNextAttackAt(enemyId,now+cfg().cooldownMs)}
+    function cancel(now=performance.now()){const wasBusy=phase!=='IDLE';hide();phase='IDLE';direction=null;projectile=null;publishState();RUNTIME.setAttackLocked(enemyId,false);if(wasBusy)RUNTIME.setNextAttackAt(enemyId,now+cfg().cooldownMs)}
     function destroy(){cancel();LAYER.destroy(telegraphEl);LAYER.destroy(projectileEl)}
     function isBusy(){return phase!=='IDLE'}
     function getSnapshot(){return Object.freeze({enemyId,behaviorId:BEHAVIOR_ID,phase,fullSyncActive:phase==='TELEGRAPH'&&performance.now()>=fullSyncAt,fullSyncAt,fireAt,nextAttackAt:RUNTIME.getNextAttackAt(enemyId),nextStatusTest:nextStatusMode(),pattern:cfg()})}
     return Object.freeze({canStart,start,update,cancel,destroy,isBusy,getSnapshot});
   }
   AI.registerBehavior(BEHAVIOR_ID,createController,{channel:'ATTACK'});
-  window.BattleNetworkEnemy1Shockwave=Object.freeze({BEHAVIOR_ID,DAMAGE,TEST_STATUS_MS});
+  window.BattleNetworkEnemy1Shockwave=Object.freeze({BEHAVIOR_ID,DAMAGE,TEST_STATUS_MS,getAttackState:enemyId=>attackStates.get(enemyId)||null});
 })();

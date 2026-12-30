@@ -164,6 +164,8 @@
       wrapper.style.cssText=`position:absolute;left:0;top:${y}px;width:${v.width}px;height:${height}px;overflow:hidden;pointer-events:none;opacity:0;will-change:transform,opacity;contain:layout paint style;`;
       const clone=enemy.el.cloneNode(false);
       clone.removeAttribute('id');
+      clone.dataset.enemyDeleteClone='1';
+      if(enemy.spriteEl)clone.appendChild(enemy.spriteEl.cloneNode(false));
       clone.style.position='absolute';
       clone.style.left='0';
       clone.style.top=`${-y}px`;
@@ -323,6 +325,7 @@
     enemy.flashToken++;
     enemy.hitFlashAnimation?.cancel?.();enemy.hitFlashAnimation=null;
     if(enemy.hpEl)enemy.hpEl.style.display='none';
+    if(enemy.spriteEl&&enemy.defeatFx)enemy.defeatFx.root.querySelectorAll('.mettaurSpriteLayer').forEach(layer=>{layer.style.backgroundPosition=enemy.spriteEl.style.backgroundPosition});
     positionDefeatFx(enemy);
     if(enemy.defeatFx)enemy.defeatFx.root.style.visibility='visible';
     if(!playDefeatFx(enemy))playDefeatFxFallback(enemy);
@@ -345,10 +348,11 @@
     el.className='enemyPrototype mettaurSprite';
     el.setAttribute('aria-label','テスト敵');
     el.style.cssText='position:absolute;will-change:transform,opacity;pointer-events:none;';
+    const spriteEl=document.createElement('div');spriteEl.className='mettaurSpriteLayer';
     const hpEl=createHealthLabel(),defeatEl=createDefeatLabel(),hitFlashEl=createHitFlash();
-    el.appendChild(hpEl);el.appendChild(hitFlashEl);
+    el.appendChild(spriteEl);el.appendChild(hpEl);el.appendChild(hitFlashEl);
     const health=normalizeHealth(config.health);
-    const enemy={id:nextId++,x,y,visual:normalizeVisual(config.visual),hitBox:normalizeHitBox(config.hitBox),collision:normalizeCollision(config.collision),maxHp:health.maxHp,hp:health.hp,el,hpEl,defeatEl,hitFlashEl,hitFlashAnimation:null,flashToken:0,defeatVisualStarted:false,defeatAnimation:null,defeatTimer:null,defeatFallbackTimers:new Set(),defeatFx:null};
+    const enemy={id:nextId++,x,y,visual:normalizeVisual(config.visual),hitBox:normalizeHitBox(config.hitBox),collision:normalizeCollision(config.collision),maxHp:health.maxHp,hp:health.hp,el,spriteEl,hpEl,defeatEl,hitFlashEl,hitFlashAnimation:null,flashToken:0,defeatVisualStarted:false,defeatAnimation:null,defeatTimer:null,defeatFallbackTimers:new Set(),defeatFx:null};
     scene.appendChild(el);
     enemy.defeatFx=createDefeatFx(enemy,scene);
     enemies.push(enemy);FIELD.trackOccupant?.(`enemy:${enemy.id}`,x,y);syncDefeatPresentation(enemy);render(enemy);emitBattleState();

@@ -52,6 +52,7 @@ function tick(){requestAnimationFrame(tick);
  lastMoving=moving;lastDir=dir;lastFrame=frame;
  player.classList.add('nexiaSprite');
  player.classList.toggle('nexiaRunning',moving);
+ player.classList.remove('nexiaWalking'); // 歩行シートは通常フィールド専用
  applyScale();
 }
 applyScale();
