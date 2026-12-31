@@ -630,3 +630,18 @@
 - 修正: リング中心 top:44% は維持したまま、分割を中心の水平線で相補に戻した。back `inset(0 -18% 56% -18%)`（上44%まで）、front `inset(44% -18% 0 -18%)`（44%から）。`css/full-synchro.css` に相補分割である旨のコメントを追加。バージョン: full-synchro.css v14→v15、SWキャッシュ v283→v284。
 - 検証: ヘッドレスChromium（852x393、deviceScaleFactor 2）でココロ値255にしフルシンクロ化、リングアニメーションを125ms時点で止めて撮影（`~/workspace/goals/battlenetwork-3d/files/field-proof/fullsynchro_seam_check.png`／拡大 `fullsynchro_seam_crop.png`）。左右とも前弧・後弧が1つの楕円として繋がって見えることを目視確認。computed styleでも back `inset(0px -18% 56%)`／front `inset(44% -18% 0px)` を確認。実機確認は未実施。
 - 残件: 実機確認、pushはユーザー指示待ち。
+
+## 2026-12-31 旧矩形キャラ時代の描画 横展開監査・修正（未push）
+
+- 経緯: フルシンクロの四角い枠発光修正の横展開として、`css/`26ファイル＋`js/`75ファイル（計101、data URIは除いて検索）＋index.htmlインラインstyleを横断監査した。対象はキャラ/敵スプライト要素に重なる矩形描画のみ（UIパネル・ボタン・チップカード・範囲プレビュー・弾/エフェクト自体の意図的な矩形/楕円は対象外）。
+- 見つけた同種は5件、すべて修正した:
+  1. `css/style.css` の `.player` 土台が青グラデーション＋枠＋box-shadowの矩形のままだった（`.nexiaSprite` で上書きされるが、クラス付与前・付与失敗時に青い四角が出る）。寸法・位置は維持し、塗りだけ除去（background:transparent / border:none / box-shadow:none / border-radius:0）。
+  2. `js/combat/enemy-foundation.js` の被弾フラッシュ（黄色い角丸矩形オーバーレイ inset:-3px）を廃止し、スプライト自体（spriteEl）への静的filter付け替えに変更。140msを強（brightness 2.6＋sepia/saturate/hue-rotate＋黄色drop-shadow）→弱の2段階で付け替えるだけで、filter自体はアニメーションさせない。再描画は付け替え時のみで、フルシンクロ等の静的drop-shadowと同種のため性能規約（アニメーションはtransform/opacityのみ）内と判断。`debugFlash(id)` の呼び出し側APIは不変。撃破・clearAll・リセット時はタイマーとfilterを確実に解除する。
+  3. 同ファイルの撃破フラッシュ（白い角丸矩形 inset:-3px）を、スプライトのアルファ形状そのままの白シルエット（`.mettaurSpriteLayer` 形状＋brightness(0) invert(1)＋白drop-shadow、静的filter）に変更。フェードは従来どおりopacityアニメーション180msのみ。撃破時点のフレーム同期（既存の全レイヤーbackgroundPosition同期に相乗り）と左右反転（mettaurFlip）同期を追加。断片化・ピクセル・DELETED表示の既存演出とタイミングは不変。
+  4. 監査で追加発見: `js/combat/projectile-shadow-renderer.js` の性能用styleが `.enemyPrototype` に inset box-shadow（3px白枠）を常時付け、メットールの上に四角い内枠が出ていた。box-shadow:none へ変更。
+  5. 監査で追加発見: `js/combat/enemy1-shockwave.js` のデバッグ発光（テレグラフ/フルシンクロ窓、既定OFF）が敵要素への矩形outlineだった。スプライトレイヤーへの静的drop-shadow発光へ変更（色は従来どおり黄/シアン）。
+- 対象外と判断したもの: HUD/パネル/ボタン/チップカード等のUI矩形、範囲プレビュー（cannon/melee/bombTarget）とチップ詳細の範囲図マーカー、弾・斬撃・爆発・回復粒子のエフェクト自体、DELETEDラベルとHP表示、混乱スター（clip-path）、麻痺ボルト画像、フルシンクロの楕円リング、編集モードのeditTarget outline、index.htmlの `.player` サイズ/border-radius指定（塗りなし）。
+- 判断が要るため直さず残したもの: (a) 回復エフェクト（`js/ui/recovery-effect.js`）はfilter自体を0.9秒アニメーションしており性能規約と食い違う（矩形ではないため今回は対象外）。(b) `projectile-shadow-renderer.js` の `.enemyPrototype{filter:none!important}` が麻痺時の敵の色味filter（enemy-sprite.css）を打ち消しており、麻痺の色味は出ていない見込み（ボルト表示は出る）。直すと見た目が変わるため要判断。
+- バージョン: style.css v98→v99、enemy-foundation.js v108→v109、projectile-shadow-renderer.js v83→v84、enemy1-shockwave.js v152→v153（wave-system.js v141→v142はそのクエリ更新）、SWキャッシュ v284→v285。
+- 検証: node --check（enemy-foundation / enemy1-shockwave / projectile-shadow-renderer / wave-system / sw.js）通過。ローカルHTTPで index / style.css?v=99 / enemy-foundation.js?v=109 / enemy1-shockwave.js?v=153 / projectile-shadow-renderer.js?v=84 / wave-system.js?v=142 / sw.js すべて200。ヘッドレスChromium（852x393、deviceScaleFactor 2）でミッション開始（startMission1→カスタム確定でACTIVE。ヘッドレス都合でスタート画面オーバーレイ除去とSW登録無効化のみ実施、敵は画角のためプレイヤー近くへ移動、撃破はアニメーションを80msで止めて撮影）し、(a)通常時のネクシアに青い四角なし・メットールに内枠なし、(b)被弾フラッシュが矩形でなくスプライト形状に沿う黄色発光、(c)撃破フラッシュが白シルエットで矩形なし、を目視確認。computed styleでも `.player` 土台（クラスなしprobe）が背景透明・枠なし・影なし、敵box-shadow:none、被弾filterは終了後に解除されることを確認。撮影: `~/workspace/goals/battlenetwork-3d/files/field-proof/rect_audit_normal_20261231.png` / `rect_audit_hitflash_20261231.png` / `rect_audit_defeatflash_20261231.png`（各crop版あり）。
+- 残件: 実機確認（被弾/撃破フラッシュの強さ・見え方、通常時の見た目に変化がないこと）、上記判断2件、pushはユーザー承認待ち（未push）。

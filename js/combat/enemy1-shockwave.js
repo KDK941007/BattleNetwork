@@ -14,8 +14,9 @@
   const style=document.createElement('style');
   style.dataset.testOnly='enemy1-telegraph-glow';
   style.textContent=`
-    .enemyPrototype.enemy1TelegraphTest{outline:3px solid rgba(255,214,82,.98);outline-offset:2px;}
-    .enemyPrototype.enemy1FullSyncTest{outline:4px solid rgba(104,255,255,1);outline-offset:2px;}
+    /* デバッグ発光も矩形outlineではなくスプライト形状に沿うdrop-shadow（静的filterのみ） */
+    .enemyPrototype.enemy1TelegraphTest .mettaurSpriteLayer{filter:brightness(1.25) drop-shadow(0 0 6px rgba(255,214,82,.98)) drop-shadow(0 0 12px rgba(255,214,82,.55));}
+    .enemyPrototype.enemy1FullSyncTest .mettaurSpriteLayer{filter:brightness(1.35) drop-shadow(0 0 7px rgba(104,255,255,1)) drop-shadow(0 0 14px rgba(104,255,255,.6));}
   `;
   document.head.appendChild(style);
   function unit(dx,dy){const l=Math.hypot(dx,dy)||1;return{x:dx/l,y:dy/l}}

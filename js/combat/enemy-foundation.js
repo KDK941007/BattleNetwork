@@ -105,11 +105,19 @@
     hpEl.style.cssText="position:absolute;left:50%;bottom:-49px;transform:translateX(-50%);min-width:104px;color:#fff;font-family:'Orbitron',var(--bn-ui-font),system-ui,sans-serif;font-size:40px;font-weight:800;line-height:1;letter-spacing:.015em;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;-webkit-text-stroke:3px #050505;text-shadow:-2px -2px 0 #050505,2px -2px 0 #050505,-2px 2px 0 #050505,2px 2px 0 #050505,0 4px 0 #050505;pointer-events:none;z-index:2;";
     return hpEl;
   }
-  function createHitFlash(){
-    const hitFlashEl=document.createElement('div');
-    hitFlashEl.className='enemyPrototypeHitFlash';
-    hitFlashEl.style.cssText='position:absolute;inset:-3px;border:2px solid rgba(255,248,178,.96);border-radius:18px;background:rgba(255,244,150,.58);opacity:0;pointer-events:none;z-index:4;will-change:opacity;transform:translateZ(0);';
-    return hitFlashEl;
+  // 被弾フラッシュは矩形オーバーレイではなくスプライト自体を光らせる（debugFlash参照）。
+  // 撃破フラッシュはスプライトのアルファ形状そのままの白シルエットを重ねる。
+  // どちらもfilterは静的指定のみでアニメーションさせない（性能規約: アニメーションはtransform/opacityのみ）。
+  function createDefeatFlash(){
+    const flash=document.createElement('div');
+    flash.className='mettaurSpriteLayer';
+    flash.dataset.enemyDeleteFlash='1';
+    flash.style.cssText='opacity:0;pointer-events:none;z-index:4;will-change:opacity;filter:brightness(0) invert(1) drop-shadow(0 0 8px rgba(255,255,255,.95));';
+    return flash;
+  }
+  function clearHitFlash(enemy){
+    if(enemy.hitFlashTimer!==null){clearTimeout(enemy.hitFlashTimer);enemy.hitFlashTimer=null}
+    if(enemy.spriteEl)enemy.spriteEl.style.filter='';
   }
   function renderHealth(enemy){
     if(!enemy.hpEl)return;
@@ -208,9 +216,7 @@
       fragmentEntries.push({band,wrapper,pixelCloud});
     });
 
-    const flash=document.createElement('div');
-    flash.dataset.enemyDeleteFlash='1';
-    flash.style.cssText='position:absolute;inset:-3px;border:2px solid rgba(255,255,255,1);border-radius:18px;background:rgba(255,255,255,.98);opacity:0;pointer-events:none;z-index:4;will-change:opacity;transform:translateZ(0);';
+    const flash=createDefeatFlash();
     root.appendChild(flash);
 
     enemy.defeatEl.style.display='block';
@@ -246,6 +252,7 @@
     enemy.el.style.visibility='visible';
     enemy.el.style.opacity='1';
     enemy.el.style.filter='';
+    clearHitFlash(enemy);
     enemy.el.style.clipPath='';
     enemy.el.style.borderColor='';
     enemy.el.style.backgroundColor='';
@@ -323,9 +330,10 @@
     if(!enemy||enemy.defeatVisualStarted)return;
     enemy.defeatVisualStarted=true;
     enemy.flashToken++;
-    enemy.hitFlashAnimation?.cancel?.();enemy.hitFlashAnimation=null;
+    clearHitFlash(enemy);
     if(enemy.hpEl)enemy.hpEl.style.display='none';
     if(enemy.spriteEl&&enemy.defeatFx)enemy.defeatFx.root.querySelectorAll('.mettaurSpriteLayer').forEach(layer=>{layer.style.backgroundPosition=enemy.spriteEl.style.backgroundPosition});
+    if(enemy.defeatFx)enemy.defeatFx.flash.style.transform=enemy.el.classList.contains('mettaurFlip')?'scaleX(-1)':'none';
     positionDefeatFx(enemy);
     if(enemy.defeatFx)enemy.defeatFx.root.style.visibility='visible';
     if(!playDefeatFx(enemy))playDefeatFxFallback(enemy);
@@ -349,10 +357,10 @@
     el.setAttribute('aria-label','テスト敵');
     el.style.cssText='position:absolute;will-change:transform,opacity;pointer-events:none;';
     const spriteEl=document.createElement('div');spriteEl.className='mettaurSpriteLayer';
-    const hpEl=createHealthLabel(),defeatEl=createDefeatLabel(),hitFlashEl=createHitFlash();
-    el.appendChild(spriteEl);el.appendChild(hpEl);el.appendChild(hitFlashEl);
+    const hpEl=createHealthLabel(),defeatEl=createDefeatLabel();
+    el.appendChild(spriteEl);el.appendChild(hpEl);
     const health=normalizeHealth(config.health);
-    const enemy={id:nextId++,x,y,visual:normalizeVisual(config.visual),hitBox:normalizeHitBox(config.hitBox),collision:normalizeCollision(config.collision),maxHp:health.maxHp,hp:health.hp,el,spriteEl,hpEl,defeatEl,hitFlashEl,hitFlashAnimation:null,flashToken:0,defeatVisualStarted:false,defeatAnimation:null,defeatTimer:null,defeatFallbackTimers:new Set(),defeatFx:null};
+    const enemy={id:nextId++,x,y,visual:normalizeVisual(config.visual),hitBox:normalizeHitBox(config.hitBox),collision:normalizeCollision(config.collision),maxHp:health.maxHp,hp:health.hp,el,spriteEl,hpEl,defeatEl,hitFlashTimer:null,flashToken:0,defeatVisualStarted:false,defeatAnimation:null,defeatTimer:null,defeatFallbackTimers:new Set(),defeatFx:null};
     scene.appendChild(el);
     enemy.defeatFx=createDefeatFx(enemy,scene);
     enemies.push(enemy);FIELD.trackOccupant?.(`enemy:${enemy.id}`,x,y);syncDefeatPresentation(enemy);render(enemy);emitBattleState();
@@ -377,7 +385,7 @@
     return Object.freeze({applied:true,reason:null,enemy:getSnapshot(enemy)});
   }
   function clearAll(){
-    enemies.forEach(enemy=>{FIELD.untrackOccupant?.(`enemy:${enemy.id}`);enemy.flashToken++;clearDefeatTimer(enemy);clearDefeatFallbackTimers(enemy);enemy.hitFlashAnimation?.cancel?.();clearActiveDefeatAnimations(enemy);enemy.defeatFx?.root?.remove();enemy.el?.remove()});
+    enemies.forEach(enemy=>{FIELD.untrackOccupant?.(`enemy:${enemy.id}`);enemy.flashToken++;clearDefeatTimer(enemy);clearDefeatFallbackTimers(enemy);clearHitFlash(enemy);clearActiveDefeatAnimations(enemy);enemy.defeatFx?.root?.remove();enemy.el?.remove()});
     enemies.length=0;
     return emitBattleState();
   }
@@ -448,14 +456,16 @@
     return Object.freeze(pushed);
   }
   function debugFlash(id){
-    const enemy=getById(id);if(!enemy||isDefeatedRaw(enemy)||!enemy.hitFlashEl)return;
-    const el=enemy.hitFlashEl;enemy.flashToken++;enemy.hitFlashAnimation?.cancel?.();
-    if(typeof el.animate==='function'){
-      const animation=el.animate([{opacity:.88},{opacity:0}],{duration:140,easing:'ease-out'});enemy.hitFlashAnimation=animation;
-      animation.onfinish=()=>{if(enemy.hitFlashAnimation===animation){enemy.hitFlashAnimation=null;el.style.opacity='0'}};
-      animation.oncancel=()=>{if(enemy.hitFlashAnimation===animation)enemy.hitFlashAnimation=null};return;
-    }
-    const token=enemy.flashToken;el.style.opacity='.88';setTimeout(()=>{if(enemy.flashToken===token)el.style.opacity='0'},140);
+    const enemy=getById(id);if(!enemy||isDefeatedRaw(enemy)||!enemy.spriteEl)return;
+    // スプライト形状に沿う被弾フラッシュ。140msを強→弱の2段階で静的filterを付け替えるだけで、
+    // filter自体はアニメーションさせない（再描画は付け替え時のみ。フルシンクロ等の静的drop-shadowと同種）。
+    enemy.flashToken++;const token=enemy.flashToken;clearHitFlash(enemy);
+    enemy.spriteEl.style.filter='brightness(2.6) sepia(.55) saturate(3.2) hue-rotate(-14deg) drop-shadow(0 0 7px rgba(255,232,130,.95))';
+    enemy.hitFlashTimer=setTimeout(()=>{
+      if(enemy.flashToken!==token)return;
+      enemy.spriteEl.style.filter='brightness(1.7) sepia(.4) saturate(2.2) hue-rotate(-10deg) drop-shadow(0 0 4px rgba(255,232,130,.7))';
+      enemy.hitFlashTimer=setTimeout(()=>{if(enemy.flashToken===token)clearHitFlash(enemy)},70);
+    },70);
   }
 
   window.BattleNetworkEnemy=Object.freeze({spawn,getEnemy,getEnemies,getActiveEnemies,setPosition,getBattleState,subscribe,clearAll,configureHealth,applyDamage,containsPoint,findEnemyIdAtPoint,intersectsRange,getHitEnemies,isPlayerBoundsBlocked,wouldOverlapBounds,pushBlockingEnemiesFromBounds,debugFlash,getDepthZAtWorld:(x,y)=>depthZAtWorld(x,y)});

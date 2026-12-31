@@ -165,7 +165,8 @@
     }
     .enemyPrototype{
       filter:none!important;
-      box-shadow:0 0 0 3px rgba(255,255,255,.18) inset!important;
+      /* 旧矩形キャラ時代のinset枠は置かない（スプライトの上に四角い枠が出るため） */
+      box-shadow:none!important;
     }
     .enemyPrototypeHp{
       text-shadow:none!important;
