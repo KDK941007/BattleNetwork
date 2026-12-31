@@ -82,11 +82,13 @@
     if(nextWidth===lastWidth&&nextHeight===lastHeight)return;
     lastWidth=nextWidth;
     lastHeight=nextHeight;
+    // リング層はプレイヤー要素と同寸・同マージンで重ね、同じtransformで中心を一致させる。
+    // 旧実装は層を2倍寸法にしてmarginを要素幅の半分だけ引いていたため、中心が右へ32.4pxずれていた
     for(const ring of [ringBack,ringFront]){
-      ring.style.width=`${nextWidth*2}px`;
-      ring.style.height=`${nextHeight*2}px`;
-      ring.style.marginLeft=`${-nextWidth/2}px`;
-      ring.style.marginTop=`${-nextHeight/2}px`;
+      ring.style.width=`${nextWidth}px`;
+      ring.style.height=`${nextHeight}px`;
+      ring.style.marginLeft=PLAYER_EL.style.marginLeft||'0px';
+      ring.style.marginTop=PLAYER_EL.style.marginTop||'0px';
     }
   }
 
@@ -137,6 +139,29 @@
     ringFront.classList.toggle('active',active);
   }
 
+  // 仮UI: リングサイズを実機で調整するスライダー。正式値決定後に定数固定して削除する
+  const RING_SCALE_KEY='battleNetworkFullSynchroRingScaleTemp';
+  const ringSizeControl=document.createElement('div');
+  ringSizeControl.className='fullSynchroRingSizeControl';
+  ringSizeControl.innerHTML='<span>リングサイズ</span><input type="range" min="30" max="120" step="1" aria-label="フルシンクロのリングサイズ"><span class="value"></span>';
+  const ringSizeSlider=ringSizeControl.querySelector('input');
+  const ringSizeValue=ringSizeControl.querySelector('.value');
+  function applyRingScale(scale){
+    const next=Math.min(1.2,Math.max(.3,Number(scale)||.7));
+    document.documentElement.style.setProperty('--full-synchro-ring-scale',String(next));
+    ringSizeSlider.value=String(Math.round(next*100));
+    ringSizeValue.textContent=next.toFixed(2);
+    return next;
+  }
+  let savedRingScale=null;
+  try{savedRingScale=localStorage.getItem(RING_SCALE_KEY)}catch(error){}
+  applyRingScale(savedRingScale===null?.7:Number(savedRingScale));
+  ringSizeSlider.addEventListener('input',()=>{
+    const next=applyRingScale(Number(ringSizeSlider.value)/100);
+    try{localStorage.setItem(RING_SCALE_KEY,String(next))}catch(error){}
+  });
+  (SCENE.parentElement||SCENE).appendChild(ringSizeControl);
+
   const unsubscribe=typeof HUD.subscribeKokoro==='function'?HUD.subscribeKokoro(syncVisual):null;
   syncInitialRingSize();
   observeRingSize();
@@ -159,6 +184,7 @@
       PLAYER_EL.classList.remove('fullSynchro');
       ringBack.remove();
       ringFront.remove();
+      ringSizeControl.remove();
     }
   });
 })();

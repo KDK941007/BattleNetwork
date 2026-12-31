@@ -654,3 +654,11 @@
 - 回復エフェクト（判断待ちのまま）: `js/ui/recovery-effect.js` はプレイヤー要素のfilterを0.9秒アニメーションする。粒子側はtransform/opacityのみ。回復は単発・短時間で連射系ではないため、見た目を変えてまで直す優先度は低いと判断し、現状維持を推奨としてユーザー判断待ち。
 - 検証: node --check（projectile-shadow-renderer.js / sw.js）通過。実スプライトCSS（enemy-sprite.css＋status-effects.css）を使った比較ページをヘッドレスChromiumで撮影し、修正前は通常色＋ボルトのみ、修正後は明るいセピア色味＋ボルトになることを目視確認（`~/workspace/proactivity/2026-12-31-paralysis-check/paralysis_before_after.png`）。ゲーム画面内・実機確認は未実施。
 - 残件: 実機確認、回復エフェクトの扱い判断、pushはユーザー承認待ち（未push）。
+
+### 2026-12-31 フルシンクロのリング中心ずれ修正とサイズ調整スライダー（未push、SW v287）
+- ユーザー指摘: リング中心がキャラ中心からずれ、サイズも大きい。実機でサイズ調整しながら確認したい。
+- 原因: リング層をプレイヤー要素（172.8×217.6、1.6倍）の2倍寸法にし、marginを要素幅の半分だけ引いていたため、中心が右へ32.4pxずれていた（transformのアンカーは108×136セル前提）。
+- 修正: リング層をプレイヤー要素と同寸・同マージンで重ね、同じtransformで中心を一致させた。リング中心は足元中心の真上53px（top:75.5%）、前後clip分割も中心で相補（back下24.5%／front上75.5%）、横方向のclip拡張は-80%。
+- サイズはCSS変数 `--full-synchro-ring-scale` で一括倍率化（幅・高さ・線の太さ）。仮UIとしてバトル画面左下に「リングサイズ」スライダーを追加（0.30〜1.20、初期値0.70、数値表示あり、localStorage `battleNetworkFullSynchroRingScaleTemp` に保持）。正式値決定後に定数固定してスライダーを削除する。
+- 変更: css/full-synchro.css v16、js/combat/full-synchro-system.js v5、index.html、sw.js v287。
+- 検証: 構文OK、ローカルHTTP 200、ヘッドレスChromium 852×393でココロ値255化して撮影。プレイヤー中心Xとリング中心Xが一致（426.00px）、つなぎ目接続、スライダー操作で0.70→1.00と数値・変数が追随することを確認。実機確認は未実施。
