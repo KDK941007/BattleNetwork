@@ -139,28 +139,29 @@
     ringFront.classList.toggle('active',active);
   }
 
-  // 仮UI: リングサイズを実機で調整するスライダー。正式値決定後に定数固定して削除する
-  const RING_SCALE_KEY='battleNetworkFullSynchroRingScaleTemp';
-  const ringSizeControl=document.createElement('div');
-  ringSizeControl.className='fullSynchroRingSizeControl';
-  ringSizeControl.innerHTML='<span>リングサイズ</span><input type="range" min="30" max="120" step="1" aria-label="フルシンクロのリングサイズ"><span class="value"></span>';
-  const ringSizeSlider=ringSizeControl.querySelector('input');
-  const ringSizeValue=ringSizeControl.querySelector('.value');
-  function applyRingScale(scale){
-    const next=Math.min(1.2,Math.max(.3,Number(scale)||.7));
-    document.documentElement.style.setProperty('--full-synchro-ring-scale',String(next));
-    ringSizeSlider.value=String(Math.round(next*100));
-    ringSizeValue.textContent=next.toFixed(2);
+  // リングサイズ倍率0.70は正式値としてCSSに定数固定済み（旧スライダーの保存値は参照しない）。
+  // 仮UI: リング高さ（足元中心からのpx）を実機で調整するスライダー。正式値決定後に定数固定して削除する
+  const RING_HEIGHT_KEY='battleNetworkFullSynchroRingHeightTemp';
+  const ringHeightControl=document.createElement('div');
+  ringHeightControl.className='fullSynchroRingHeightControl';
+  ringHeightControl.innerHTML='<span>リング高さ</span><input type="range" min="0" max="120" step="1" aria-label="フルシンクロのリング高さ"><span class="value"></span>';
+  const ringHeightSlider=ringHeightControl.querySelector('input');
+  const ringHeightValue=ringHeightControl.querySelector('.value');
+  function applyRingHeight(height){
+    const parsed=Number(height);const next=Math.min(120,Math.max(0,Math.round(Number.isFinite(parsed)?parsed:73)));
+    document.documentElement.style.setProperty('--full-synchro-ring-height',`${next}px`);
+    ringHeightSlider.value=String(next);
+    ringHeightValue.textContent=`${next}px`;
     return next;
   }
-  let savedRingScale=null;
-  try{savedRingScale=localStorage.getItem(RING_SCALE_KEY)}catch(error){}
-  applyRingScale(savedRingScale===null?.7:Number(savedRingScale));
-  ringSizeSlider.addEventListener('input',()=>{
-    const next=applyRingScale(Number(ringSizeSlider.value)/100);
-    try{localStorage.setItem(RING_SCALE_KEY,String(next))}catch(error){}
+  let savedRingHeight=null;
+  try{savedRingHeight=localStorage.getItem(RING_HEIGHT_KEY)}catch(error){}
+  applyRingHeight(savedRingHeight===null?73:Number(savedRingHeight));
+  ringHeightSlider.addEventListener('input',()=>{
+    const next=applyRingHeight(Number(ringHeightSlider.value));
+    try{localStorage.setItem(RING_HEIGHT_KEY,String(next))}catch(error){}
   });
-  (SCENE.parentElement||SCENE).appendChild(ringSizeControl);
+  (SCENE.parentElement||SCENE).appendChild(ringHeightControl);
 
   const unsubscribe=typeof HUD.subscribeKokoro==='function'?HUD.subscribeKokoro(syncVisual):null;
   syncInitialRingSize();
@@ -184,7 +185,7 @@
       PLAYER_EL.classList.remove('fullSynchro');
       ringBack.remove();
       ringFront.remove();
-      ringSizeControl.remove();
+      ringHeightControl.remove();
     }
   });
 })();

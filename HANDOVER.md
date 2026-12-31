@@ -662,3 +662,11 @@
 - サイズはCSS変数 `--full-synchro-ring-scale` で一括倍率化（幅・高さ・線の太さ）。仮UIとしてバトル画面左下に「リングサイズ」スライダーを追加（0.30〜1.20、初期値0.70、数値表示あり、localStorage `battleNetworkFullSynchroRingScaleTemp` に保持）。正式値決定後に定数固定してスライダーを削除する。
 - 変更: css/full-synchro.css v16、js/combat/full-synchro-system.js v5、index.html、sw.js v287。
 - 検証: 構文OK、ローカルHTTP 200、ヘッドレスChromium 852×393でココロ値255化して撮影。プレイヤー中心Xとリング中心Xが一致（426.00px）、つなぎ目接続、スライダー操作で0.70→1.00と数値・変数が追随することを確認。実機確認は未実施。
+
+### 2026-12-31 フルシンクロのリング サイズ0.70正式決定・高さ調整スライダー（未push、SW v288）
+- ユーザー決定: リングサイズは0.7。指摘: リングの高さが低い。実機で位置を調整しながら確認したい。
+- サイズ倍率0.70を正式値として `css/full-synchro.css` の `--full-synchro-ring-scale:.7` に定数固定し、サイズスライダーを削除した。旧保存値（localStorage `battleNetworkFullSynchroRingScaleTemp`）は参照しないため引きずられない（既存端末データは消していない）。
+- リング中心の高さをCSS変数 `--full-synchro-ring-height`（足元中心からのpx）化し、前後レイヤーのclip分割も同変数で相補分割するよう変更（back下辺=高さ、front上辺=100%-高さ）。仮UIとしてバトル画面左下（テスト設定の上）に「リング高さ」スライダーを追加: 範囲0〜120px、初期値73px（旧位置53pxから20px上げた値）、数値表示あり、localStorage `battleNetworkFullSynchroRingHeightTemp` に保持。正式値決定後に定数固定してスライダーを削除する。
+- 変更: css/full-synchro.css v17、js/combat/full-synchro-system.js v6、index.html、sw.js v288。
+- 検証: node --check（full-synchro-system.js / sw.js）通過、ローカルHTTPで index / full-synchro.css?v=17 / full-synchro-system.js?v=6 / sw.js すべて200。ヘッドレスChromium（852×393、deviceScaleFactor 2）でココロ値255化して撮影（`~/workspace/goals/battlenetwork-3d/files/field-proof/fullsynchro_ring_height_check.png`／拡大 `fullsynchro_ring_height_crop.png`、スタート画面オーバーレイは撮影用に除去）。サイズ変数.7固定・サイズスライダー不在、高さ初期73px表示、スライダー操作で73→100pxと変数・数値表示・localStorage・clip分割が追随すること、プレイヤー中心Xとリング中心X一致（426.00px）、つなぎ目が1つの楕円として繋がることを確認。実機確認は未実施。
+- 残件: 実機で高さを調整して正式値を決定（決まったら定数固定＋スライダー削除）、pushはユーザー指示待ち。
