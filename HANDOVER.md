@@ -670,3 +670,10 @@
 - 変更: css/full-synchro.css v17、js/combat/full-synchro-system.js v6、index.html、sw.js v288。
 - 検証: node --check（full-synchro-system.js / sw.js）通過、ローカルHTTPで index / full-synchro.css?v=17 / full-synchro-system.js?v=6 / sw.js すべて200。ヘッドレスChromium（852×393、deviceScaleFactor 2）でココロ値255化して撮影（`~/workspace/goals/battlenetwork-3d/files/field-proof/fullsynchro_ring_height_check.png`／拡大 `fullsynchro_ring_height_crop.png`、スタート画面オーバーレイは撮影用に除去）。サイズ変数.7固定・サイズスライダー不在、高さ初期73px表示、スライダー操作で73→100pxと変数・数値表示・localStorage・clip分割が追随すること、プレイヤー中心Xとリング中心X一致（426.00px）、つなぎ目が1つの楕円として繋がることを確認。実機確認は未実施。
 - 残件: 実機で高さを調整して正式値を決定（決まったら定数固定＋スライダー削除）、pushはユーザー指示待ち。
+
+### 2026-12-31 フルシンクロのリング高さ110正式決定・スライダー削除（未push、SW v289）
+- ユーザー決定: リング高さは110の位置。
+- リング中心の高さ110px（足元中心から）を正式値として `css/full-synchro.css` の `--full-synchro-ring-height:110px` に定数固定し、高さスライダー（JS生成UI・CSS・destroy時の除去処理）を削除した。旧保存値（localStorage `battleNetworkFullSynchroRingHeightTemp`）は参照しないため引きずられない（既存端末データは消していない）。サイズ倍率0.70固定は維持。
+- 変更: css/full-synchro.css v18、js/combat/full-synchro-system.js v7、index.html、sw.js v289。
+- 検証: node --check（full-synchro-system.js / sw.js）通過、ローカルHTTPで index / full-synchro.css?v=18 / full-synchro-system.js?v=7 / sw.js すべて200。ヘッドレスChromium（852×393、deviceScaleFactor 2、旧保存値30pxを仕込んだ状態）でココロ値255化して撮影（`~/workspace/goals/battlenetwork-3d/files/field-proof/fullsynchro_ring110_check.png`／拡大 `fullsynchro_ring110_crop.png`、スタート画面オーバーレイは撮影用に除去）。高さ変数110px・サイズ変数.7・インライン上書きなし、高さ／サイズスライダー不在、プレイヤー中心Xとリング中心X一致（426.00px）、前後clip相補分割（back下110px／front上100%-110px）でつなぎ目が1つの楕円として繋がることを目視・数値確認。実機確認は未実施。
+- 残件: pushはユーザー指示待ち。
