@@ -645,3 +645,12 @@
 - バージョン: style.css v98→v99、enemy-foundation.js v108→v109、projectile-shadow-renderer.js v83→v84、enemy1-shockwave.js v152→v153（wave-system.js v141→v142はそのクエリ更新）、SWキャッシュ v284→v285。
 - 検証: node --check（enemy-foundation / enemy1-shockwave / projectile-shadow-renderer / wave-system / sw.js）通過。ローカルHTTPで index / style.css?v=99 / enemy-foundation.js?v=109 / enemy1-shockwave.js?v=153 / projectile-shadow-renderer.js?v=84 / wave-system.js?v=142 / sw.js すべて200。ヘッドレスChromium（852x393、deviceScaleFactor 2）でミッション開始（startMission1→カスタム確定でACTIVE。ヘッドレス都合でスタート画面オーバーレイ除去とSW登録無効化のみ実施、敵は画角のためプレイヤー近くへ移動、撃破はアニメーションを80msで止めて撮影）し、(a)通常時のネクシアに青い四角なし・メットールに内枠なし、(b)被弾フラッシュが矩形でなくスプライト形状に沿う黄色発光、(c)撃破フラッシュが白シルエットで矩形なし、を目視確認。computed styleでも `.player` 土台（クラスなしprobe）が背景透明・枠なし・影なし、敵box-shadow:none、被弾filterは終了後に解除されることを確認。撮影: `~/workspace/goals/battlenetwork-3d/files/field-proof/rect_audit_normal_20261231.png` / `rect_audit_hitflash_20261231.png` / `rect_audit_defeatflash_20261231.png`（各crop版あり）。
 - 残件: 実機確認（被弾/撃破フラッシュの強さ・見え方、通常時の見た目に変化がないこと）、上記判断2件、pushはユーザー承認待ち（未push）。
+
+## 2026-12-31 麻痺時の敵の色味 修正（未push）
+
+- 経緯: 同日朝の横展開監査で判断待ちとして残した2件のうち、(b)麻痺の色味をローカル修正した。(a)回復エフェクトのfilterアニメーションは未変更（下記）。
+- 原因: `js/combat/projectile-shadow-renderer.js` の性能用style `.enemyPrototype{filter:none!important}` が、`css/enemy-sprite.css` の麻痺時filter（brightness(1.35) sepia(.55)）を打ち消し、ボルト表示だけ出て色味が出ていなかった。
+- 修正: 同style内に例外規則 `.enemyPrototype.statusParalyzed:not(.defeated){filter:brightness(1.35) sepia(.55)!important}` を追加。値・対象はenemy-sprite.cssの既存指定と同一で、新しい見た目は作っていない。被弾フラッシュは内側スプライト要素への付け替えのため影響なし。バージョン: projectile-shadow-renderer.js v84→v85、SWキャッシュ v285→v286。
+- 回復エフェクト（判断待ちのまま）: `js/ui/recovery-effect.js` はプレイヤー要素のfilterを0.9秒アニメーションする。粒子側はtransform/opacityのみ。回復は単発・短時間で連射系ではないため、見た目を変えてまで直す優先度は低いと判断し、現状維持を推奨としてユーザー判断待ち。
+- 検証: node --check（projectile-shadow-renderer.js / sw.js）通過。実スプライトCSS（enemy-sprite.css＋status-effects.css）を使った比較ページをヘッドレスChromiumで撮影し、修正前は通常色＋ボルトのみ、修正後は明るいセピア色味＋ボルトになることを目視確認（`~/workspace/proactivity/2026-12-31-paralysis-check/paralysis_before_after.png`）。ゲーム画面内・実機確認は未実施。
+- 残件: 実機確認、回復エフェクトの扱い判断、pushはユーザー承認待ち（未push）。

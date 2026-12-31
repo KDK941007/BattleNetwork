@@ -168,6 +168,11 @@
       /* 旧矩形キャラ時代のinset枠は置かない（スプライトの上に四角い枠が出るため） */
       box-shadow:none!important;
     }
+    /* 麻痺時の色味（enemy-sprite.cssのfilter）だけは例外として通す。
+       上のfilter:none!importantに打ち消され、ボルトだけ出て色味が出ていなかった */
+    .enemyPrototype.statusParalyzed:not(.defeated){
+      filter:brightness(1.35) sepia(.55)!important;
+    }
     .enemyPrototypeHp{
       text-shadow:none!important;
     }
